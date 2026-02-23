@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeamFlow — 팀원 관리</title>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.page-header { background:var(--surface); border-bottom:1px solid var(--border); padding:16px 28px; flex-shrink:0; display:flex; align-items:center; gap:14px; }
+.page-title { font-family:'Syne',sans-serif; font-weight:800; font-size:20px; flex:1; }
+.members-body { flex:1; overflow-y:auto; padding:24px 28px; }
+.members-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
+.member-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; text-align:center; transition:all .2s; animation:fadeUp .2s ease; }
+.member-card:hover { border-color:var(--border2); transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,.3); }
+.member-avatar-big { width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:700; margin:0 auto 14px; }
+.member-name { font-family:'Syne',sans-serif; font-weight:700; font-size:17px; margin-bottom:4px; }
+.member-role { font-size:12px; color:var(--text3); margin-bottom:14px; }
+.member-email { font-size:12px; color:var(--text2); margin-bottom:16px; }
+.member-actions { display:flex; gap:6px; justify-content:center; }
+.member-joined { font-size:11px; color:var(--text3); margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="titlebar">
+  <div class="titlebar-dots"><div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div></div>
+  <div class="titlebar-title">TeamFlow — 팀원 관리</div>
+</div>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">⚡</div><span class="nav-label">TeamFlow</span></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">메인</div>
+      <div class="nav-item" onclick="location.href='/pages/dashboard.html'"><span class="nav-icon">🏠</span><span class="nav-label">대시보드</span></div>
+      <div class="nav-item" onclick="location.href='/pages/dashboard.html'"><span class="nav-icon">📁</span><span class="nav-label">프로젝트</span></div>
+      <div class="nav-item" onclick="location.href='/pages/schedule.html'"><span class="nav-icon">📅</span><span class="nav-label">일정 관리</span></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">커뮤니케이션</div>
+      <div class="nav-item" onclick="location.href='/pages/chat.html'"><span class="nav-icon">💬</span><span class="nav-label">채팅</span></div>
+      <div class="nav-item" onclick="location.href='/pages/notices.html'"><span class="nav-icon">📢</span><span class="nav-label">공지사항</span></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">관리</div>
+      <div class="nav-item" onclick="location.href='/pages/duty.html'"><span class="nav-icon">📋</span><span class="nav-label">복무관리</span></div>
+      <div class="nav-item active"><span class="nav-icon">👥</span><span class="nav-label">팀원 관리</span></div>
+    </div>
+    <div class="sidebar-section" style="margin-top:4px"><div class="sidebar-label">내 프로젝트</div><div class="sidebar-proj-list" id="sidebar-proj-list"></div></div>
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-user" id="sidebar-user"></div>
+  </aside>
+  <div class="main">
+    <div class="page-header">
+      <div class="page-title">👥 팀원 관리</div>
+      <span style="font-size:13px;color:var(--text3)" id="member-count"></span>
+    </div>
+    <div class="members-body">
+      <div class="members-grid" id="members-grid">
+        <div class="member-card skeleton" style="height:250px"></div>
+        <div class="member-card skeleton" style="height:250px"></div>
+        <div class="member-card skeleton" style="height:250px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"><span id="toast-icon"></span><span id="toast-msg"></span></div>
+<script src="/js/api.js"></script>
+<script>
+if (!requireLogin()) {}
+const me = Auth.getUser();
+
+async function init() {
+  renderSidebarUser(me);
+  try {
+    const [{ projects }, { users }] = await Promise.all([api.getProjects(), api.getUsers()]);
+    renderSidebarProjects(projects, null);
+    document.getElementById('member-count').textContent = `총 ${users.length}명`;
+    document.getElementById('members-grid').innerHTML = users.map(u => `
+      <div class="member-card">
+        <div class="member-avatar-big" style="background:${u.avatar_grad}">${u.name[0]}</div>
+        <div class="member-name">${escHtml(u.name)}</div>
+        <div class="member-role"><span class="badge badge-accent">${escHtml(u.role)}</span></div>
+        <div class="member-email">${escHtml(u.email)}</div>
+        <div class="member-actions">
+          <button class="btn btn-ghost btn-sm" onclick="location.href='/pages/chat.html'">💬 채팅</button>
+          ${u.id===me?.id?`<button class="btn btn-ghost btn-sm" onclick="location.href='/pages/settings.html'">⚙ 설정</button>`:''}
+        </div>
+        <div class="member-joined">가입일 ${u.created_at?.slice(0,10)||'—'}</div>
+      </div>`).join('');
+  } catch(e) { showToast('❌', e.message); }
+}
+init();
+</script>
+</body>
+</html>

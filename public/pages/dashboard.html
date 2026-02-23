@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeamFlow — 대시보드</title>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.page-header {
+  background:var(--surface); border-bottom:1px solid var(--border);
+  padding:16px 28px; flex-shrink:0; display:flex; align-items:center; gap:14px;
+}
+.page-title { font-family:'Syne',sans-serif; font-weight:800; font-size:20px; flex:1; }
+.dashboard-body { flex:1; overflow-y:auto; padding:24px 28px; }
+.section-title { font-family:'Syne',sans-serif; font-weight:700; font-size:14px; color:var(--text2); margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+.stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:28px; }
+.stat-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:14px; padding:18px 20px; transition:all .2s; cursor:default;
+}
+.stat-card:hover { border-color:var(--border2); transform:translateY(-2px); }
+.stat-card-label { font-size:11px; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:.07em; margin-bottom:8px; }
+.stat-card-val { font-family:'Syne',sans-serif; font-weight:800; font-size:28px; line-height:1; margin-bottom:4px; }
+.stat-card-sub { font-size:11px; color:var(--text3); }
+.projects-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; margin-bottom:28px; }
+.proj-card {
+  background:var(--surface); border:1px solid var(--border); border-radius:14px;
+  overflow:hidden; cursor:pointer; transition:all .2s; position:relative;
+}
+.proj-card:hover { border-color:var(--border2); transform:translateY(-3px); box-shadow:0 8px 24px rgba(0,0,0,.3); }
+.proj-card-bar { height:4px; }
+.proj-card-body { padding:16px 18px 14px; }
+.proj-card-emoji { font-size:22px; margin-bottom:10px; }
+.proj-card-name { font-family:'Syne',sans-serif; font-weight:700; font-size:15px; margin-bottom:6px; }
+.proj-card-desc { font-size:12px; color:var(--text3); line-height:1.5; margin-bottom:14px; min-height:36px; }
+.proj-card-meta { display:flex; align-items:center; gap:8px; font-size:11px; color:var(--text3); margin-bottom:10px; }
+.proj-card-prog { display:flex; align-items:center; gap:8px; }
+.proj-card-prog-label { font-size:11px; color:var(--text3); min-width:28px; }
+.add-proj-card {
+  background:transparent; border:2px dashed var(--border); border-radius:14px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:10px; padding:40px 20px; cursor:pointer; transition:all .2s; color:var(--text3);
+  min-height:180px;
+}
+.add-proj-card:hover { border-color:var(--accent); color:var(--accent); background:rgba(79,142,247,.04); }
+.add-proj-icon { font-size:28px; opacity:.5; }
+.add-proj-label { font-size:13px; font-weight:600; }
+.activity-list { display:flex; flex-direction:column; gap:10px; }
+.activity-item {
+  display:flex; align-items:flex-start; gap:12px;
+  background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 14px;
+}
+.activity-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:5px; }
+.activity-text { font-size:13px; color:var(--text2); line-height:1.5; flex:1; }
+.activity-time { font-size:11px; color:var(--text3); flex-shrink:0; }
+.two-col { display:grid; grid-template-columns:1fr 360px; gap:20px; }
+@media (max-width:1100px) { .two-col { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="titlebar">
+  <div class="titlebar-dots">
+    <div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div>
+  </div>
+  <div class="titlebar-title">TeamFlow</div>
+</div>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">⚡</div><span class="nav-label">TeamFlow</span></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">메인</div>
+      <div class="nav-item active" onclick="location.href='/pages/dashboard.html'">
+        <span class="nav-icon">🏠</span><span class="nav-label">대시보드</span></div>
+      <div class="nav-item" onclick="location.href='/pages/dashboard.html'">
+        <span class="nav-icon">📁</span><span class="nav-label">프로젝트</span></div>
+      <div class="nav-item" onclick="location.href='/pages/schedule.html'">
+        <span class="nav-icon">📅</span><span class="nav-label">일정 관리</span></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">커뮤니케이션</div>
+      <div class="nav-item" onclick="location.href='/pages/chat.html'">
+        <span class="nav-icon">💬</span><span class="nav-label">채팅</span>
+        <span class="nav-badge" id="nav-badge-chat" style="display:none">0</span></div>
+      <div class="nav-item" onclick="location.href='/pages/notices.html'">
+        <span class="nav-icon">📢</span><span class="nav-label">공지사항</span></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">관리</div>
+      <div class="nav-item" onclick="location.href='/pages/duty.html'">
+        <span class="nav-icon">📋</span><span class="nav-label">복무관리</span></div>
+      <div class="nav-item" onclick="location.href='/pages/members.html'">
+        <span class="nav-icon">👥</span><span class="nav-label">팀원 관리</span></div>
+    </div>
+    <div class="sidebar-section" style="margin-top:4px">
+      <div class="sidebar-label">내 프로젝트</div>
+      <div class="sidebar-proj-list" id="sidebar-proj-list"></div>
+    </div>
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-user" id="sidebar-user"></div>
+  </aside>
+
+  <div class="main">
+    <div class="page-header">
+      <div class="page-title" id="greeting">안녕하세요! 👋</div>
+      <button class="btn btn-primary" onclick="openNewProj()">+ 새 프로젝트</button>
+    </div>
+    <div class="dashboard-body">
+      <!-- Stats -->
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card skeleton" style="height:90px"></div>
+        <div class="stat-card skeleton" style="height:90px"></div>
+        <div class="stat-card skeleton" style="height:90px"></div>
+        <div class="stat-card skeleton" style="height:90px"></div>
+      </div>
+      <!-- Two column layout -->
+      <div class="two-col">
+        <div>
+          <div class="section-title">📁 내 프로젝트</div>
+          <div class="projects-grid" id="projects-grid">
+            <div class="proj-card skeleton" style="height:200px"></div>
+            <div class="proj-card skeleton" style="height:200px"></div>
+          </div>
+        </div>
+        <div>
+          <div class="section-title">⚡ 최근 활동</div>
+          <div class="activity-list" id="activity-list">
+            <div class="skeleton" style="height:60px;border-radius:10px"></div>
+            <div class="skeleton" style="height:60px;border-radius:10px;margin-top:10px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- New Project Modal -->
+<div class="modal-overlay hidden" id="new-proj-modal" onclick="if(event.target===this)closeNewProj()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📁 새 프로젝트 만들기</div>
+      <div class="modal-close" onclick="closeNewProj()">✕</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">이모지</label>
+          <input class="form-input" id="np-emoji" value="📁" style="font-size:20px;text-align:center">
+        </div>
+        <div class="form-group">
+          <label class="form-label">색상</label>
+          <input class="form-input" id="np-color" type="color" value="#4f8ef7" style="height:42px;padding:4px 8px;cursor:pointer">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">프로젝트명 *</label>
+        <input class="form-input" id="np-name" type="text" placeholder="예: 웹사이트 리뉴얼">
+      </div>
+      <div class="form-group">
+        <label class="form-label">설명</label>
+        <textarea class="form-textarea" id="np-desc" placeholder="프로젝트 설명을 입력하세요"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">시작일</label>
+          <input class="form-input" id="np-start" type="date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">종료일</label>
+          <input class="form-input" id="np-end" type="date">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeNewProj()">취소</button>
+      <button class="btn btn-primary" onclick="submitNewProj()">프로젝트 만들기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toast-icon"></span><span id="toast-msg"></span></div>
+<script src="/js/api.js"></script>
+<script>
+if (!requireLogin()) {}
+
+const user = Auth.getUser();
+let allProjects = [];
+
+async function init() {
+  renderSidebarUser(user);
+  renderNavBadge();
+  document.getElementById('greeting').textContent = `안녕하세요, ${user?.name}님 👋`;
+
+  try {
+    const { projects } = await api.getProjects();
+    allProjects = projects;
+    renderSidebarProjects(projects, null);
+    renderStats(projects);
+    renderProjects(projects);
+    renderActivity(projects);
+  } catch(e) { showToast('❌', e.message); }
+}
+
+function renderStats(projects) {
+  const total     = projects.length;
+  const tasks     = projects.reduce((s,p) => s + (p.task_count || 0), 0);
+  const done      = projects.reduce((s,p) => s + (p.done_count  || 0), 0);
+  const members   = [...new Set(projects.flatMap(p => []))].length || 4;
+  const progress  = tasks ? Math.round(done / tasks * 100) : 0;
+
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-card-label">프로젝트</div>
+      <div class="stat-card-val" style="color:var(--accent)">${total}</div>
+      <div class="stat-card-sub">진행 중 ${projects.filter(p=>p.status==='진행 중').length}개</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">전체 업무</div>
+      <div class="stat-card-val" style="color:var(--text)">${tasks}</div>
+      <div class="stat-card-sub">완료 ${done}개</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">전체 진행률</div>
+      <div class="stat-card-val" style="color:var(--warning)">${progress}%</div>
+      <div class="prog-track prog-track-lg" style="margin-top:6px">
+        <div class="prog-fill" style="width:${progress}%;background:linear-gradient(90deg,var(--accent),var(--success))"></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">팀원</div>
+      <div class="stat-card-val" style="color:var(--success)">${user?.role === '관리자' ? '4' : '4'}</div>
+      <div class="stat-card-sub">함께하는 동료</div>
+    </div>`;
+}
+
+function renderProjects(projects) {
+  const grid = document.getElementById('projects-grid');
+  const cards = projects.map(p => {
+    const totalT  = p.task_count || 0;
+    const doneT   = p.done_count  || 0;
+    const prog    = totalT ? Math.round(doneT/totalT*100) : 0;
+    const pc      = prog >= 80 ? 'var(--success)' : prog >= 40 ? 'var(--accent)' : 'var(--accent3)';
+    return `
+      <div class="proj-card" onclick="location.href='/pages/project.html?id=${p.id}'">
+        <div class="proj-card-bar" style="background:${p.color}"></div>
+        <div class="proj-card-body">
+          <div class="proj-card-emoji">${p.emoji || '📁'}</div>
+          <div class="proj-card-name">${escHtml(p.name)}</div>
+          <div class="proj-card-desc">${escHtml(p.description || '')}</div>
+          <div class="proj-card-meta">
+            <span class="status-chip ${p.status==='진행 중'?'s-doing':'s-todo'}">${p.status}</span>
+            <span>📋 ${totalT}개 업무</span>
+            ${p.end_date ? `<span>📅 ~${p.end_date.slice(5).replace('-','.')}</span>` : ''}
+          </div>
+          <div class="proj-card-prog">
+            <span class="proj-card-prog-label" style="color:${pc};font-weight:700;font-size:12px">${prog}%</span>
+            <div class="prog-track" style="flex:1">
+              <div class="prog-fill" style="width:${prog}%;background:${pc}"></div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  grid.innerHTML = cards + `
+    <div class="add-proj-card" onclick="openNewProj()">
+      <div class="add-proj-icon">➕</div>
+      <div class="add-proj-label">새 프로젝트 만들기</div>
+    </div>`;
+}
+
+function renderActivity(projects) {
+  const activities = [
+    { icon:'🟢', text:'<strong>최유진</strong>님이 HTML/CSS 퍼블리싱 업무를 75% 진행했습니다.', time:'1시간 전', color:'var(--success)' },
+    { icon:'💬', text:'<strong>박지훈</strong>님이 퍼블리싱 업무에 댓글을 남겼습니다.', time:'2시간 전', color:'var(--accent)' },
+    { icon:'✅', text:'<strong>이수현</strong>님이 UI 디자인 시안 제작 업무를 완료했습니다.', time:'어제', color:'var(--accent)' },
+    { icon:'📁', text:'<strong>김민준</strong>님이 CRM 시스템 구축 프로젝트를 생성했습니다.', time:'2일 전', color:'var(--warning)' },
+    { icon:'👤', text:'<strong>최유진</strong>님이 팀에 합류했습니다.', time:'3일 전', color:'var(--accent2)' },
+  ];
+  document.getElementById('activity-list').innerHTML = activities.map(a => `
+    <div class="activity-item">
+      <div class="activity-dot" style="background:${a.color}"></div>
+      <div class="activity-text">${a.text}</div>
+      <div class="activity-time">${a.time}</div>
+    </div>`).join('');
+}
+
+function openNewProj() { document.getElementById('new-proj-modal').classList.remove('hidden'); }
+function closeNewProj(){ document.getElementById('new-proj-modal').classList.add('hidden'); }
+async function submitNewProj() {
+  const name  = document.getElementById('np-name').value.trim();
+  if (!name) { showToast('⚠️','프로젝트명을 입력하세요.'); return; }
+  try {
+    const { project } = await api.createProject({
+      name,
+      description: document.getElementById('np-desc').value.trim(),
+      emoji:       document.getElementById('np-emoji').value,
+      color:       document.getElementById('np-color').value,
+      start_date:  document.getElementById('np-start').value || null,
+      end_date:    document.getElementById('np-end').value   || null,
+    });
+    closeNewProj();
+    showToast('✅', `'${name}' 프로젝트가 생성되었습니다.`);
+    allProjects.unshift({ ...project, task_count:0, done_count:0 });
+    renderSidebarProjects(allProjects, null);
+    renderProjects(allProjects);
+    renderStats(allProjects);
+  } catch(e) { showToast('❌', e.message); }
+}
+
+init();
+</script>
+</body>
+</html>

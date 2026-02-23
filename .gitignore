@@ -1,0 +1,51 @@
+# 운영체제 생성 파일 무시
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.yarn
+
+# 데이터베이스 (개발 환경 — 운영시 제거)
+data/*.db
+data/*.db-shm
+data/*.db-wal
+
+# 업로드 파일
+uploads/
+
+# 환경 변수
+.env
+.env.local
+.env.*.local
+
+# Electron 빌드 결과
+dist/
+out/
+
+# 로그
+logs/
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 기타
+*.bak
+*.tmp
+
+# Build artifacts
+dist/

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeamFlow — 로그인</title>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+body { display:flex; align-items:center; justify-content:center; overflow:auto; }
+.login-wrap {
+  width:420px; max-width:95vw; padding:20px;
+  animation: fadeUp .4s ease;
+}
+.login-logo {
+  font-family:'Syne',sans-serif; font-weight:800; font-size:28px;
+  display:flex; align-items:center; gap:10px; margin-bottom:36px;
+  justify-content:center;
+}
+.login-logo-icon {
+  width:44px; height:44px;
+  background:linear-gradient(135deg,#4f8ef7,#7c6af7);
+  border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:22px;
+}
+.login-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:20px; padding:36px 36px 32px;
+  box-shadow:0 20px 60px rgba(0,0,0,.5);
+}
+.login-title { font-family:'Syne',sans-serif; font-weight:800; font-size:22px; margin-bottom:6px; }
+.login-sub { font-size:13px; color:var(--text3); margin-bottom:28px; }
+.login-tabs { display:flex; border-bottom:1px solid var(--border); margin-bottom:24px; }
+.ltab {
+  flex:1; text-align:center; padding:10px 0; font-size:13px; font-weight:600;
+  color:var(--text3); cursor:pointer; border-bottom:2px solid transparent; transition:all .15s;
+}
+.ltab.active { color:var(--accent); border-bottom-color:var(--accent); }
+.login-form { display:flex; flex-direction:column; gap:14px; }
+.input-group { position:relative; }
+.input-prefix {
+  position:absolute; left:12px; top:50%; transform:translateY(-50%);
+  font-size:15px; pointer-events:none;
+}
+.input-with-prefix { padding-left:38px !important; }
+.err-msg { color:var(--accent3); font-size:12px; margin-top:4px; display:none; }
+.demo-hint {
+  margin-top:20px; background:rgba(79,142,247,.07);
+  border:1px solid rgba(79,142,247,.18); border-radius:10px;
+  padding:12px 16px; font-size:12px; color:var(--text2); line-height:1.7;
+}
+.demo-hint strong { color:var(--accent); }
+.divider {
+  display:flex; align-items:center; gap:10px; color:var(--text3); font-size:11px; margin:4px 0;
+}
+.divider::before,.divider::after { content:''; flex:1; height:1px; background:var(--border); }
+</style>
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-logo">
+    <div class="login-logo-icon">⚡</div>TeamFlow
+  </div>
+  <div class="login-card">
+    <div class="login-title">팀과 함께 시작하세요</div>
+    <div class="login-sub">프로젝트 관리부터 실시간 협업까지</div>
+
+    <div class="login-tabs">
+      <div class="ltab active" id="ltab-login" onclick="switchTab('login')">로그인</div>
+      <div class="ltab" id="ltab-reg"   onclick="switchTab('reg')">회원가입</div>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="login-form">
+      <div class="login-form">
+        <div class="form-group">
+          <label class="form-label">이메일</label>
+          <div class="input-group">
+            <span class="input-prefix">✉</span>
+            <input class="form-input input-with-prefix" id="l-email" type="email"
+              placeholder="이메일을 입력하세요" value="minjun@teamflow.kr" autocomplete="email">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">비밀번호</label>
+          <div class="input-group">
+            <span class="input-prefix">🔒</span>
+            <input class="form-input input-with-prefix" id="l-pw" type="password"
+              placeholder="비밀번호를 입력하세요" value="1234" autocomplete="current-password">
+          </div>
+        </div>
+        <div class="err-msg" id="l-err"></div>
+        <button class="btn btn-primary" id="l-btn" onclick="doLogin()" style="width:100%;justify-content:center;padding:11px">
+          로그인
+        </button>
+        <div class="demo-hint">
+          <strong>데모 계정</strong><br>
+          minjun@teamflow.kr · 1234 (관리자)<br>
+          suhyun@teamflow.kr · 1234 (디자이너)<br>
+          jihun@teamflow.kr · 1234 (개발자)
+        </div>
+      </div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="reg-form" style="display:none">
+      <div class="login-form">
+        <div class="form-group">
+          <label class="form-label">이름</label>
+          <input class="form-input" id="r-name" type="text" placeholder="이름을 입력하세요">
+        </div>
+        <div class="form-group">
+          <label class="form-label">이메일</label>
+          <input class="form-input" id="r-email" type="email" placeholder="이메일을 입력하세요">
+        </div>
+        <div class="form-group">
+          <label class="form-label">비밀번호</label>
+          <input class="form-input" id="r-pw" type="password" placeholder="비밀번호 (6자 이상)">
+        </div>
+        <div class="form-group">
+          <label class="form-label">역할</label>
+          <select class="form-select" id="r-role">
+            <option>팀장</option><option>개발자</option><option>디자이너</option>
+            <option>기획자</option><option>QA 엔지니어</option><option>팀원</option>
+          </select>
+        </div>
+        <div class="err-msg" id="r-err"></div>
+        <button class="btn btn-primary" id="r-btn" onclick="doRegister()" style="width:100%;justify-content:center;padding:11px">
+          계정 만들기
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toast-icon"></span><span id="toast-msg"></span></div>
+<script src="/js/api.js"></script>
+<script>
+  if (Auth.isLoggedIn()) location.href = '/pages/dashboard.html';
+
+  function switchTab(t) {
+    document.getElementById('ltab-login').classList.toggle('active', t === 'login');
+    document.getElementById('ltab-reg').classList.toggle('active',   t === 'reg');
+    document.getElementById('login-form').style.display = t === 'login' ? '' : 'none';
+    document.getElementById('reg-form').style.display   = t === 'reg'   ? '' : 'none';
+  }
+
+  async function doLogin() {
+    const email = document.getElementById('l-email').value.trim();
+    const pw    = document.getElementById('l-pw').value;
+    const errEl = document.getElementById('l-err');
+    const btn   = document.getElementById('l-btn');
+    errEl.style.display = 'none';
+    btn.disabled = true; btn.textContent = '로그인 중…';
+    try {
+      const data = await api.login({ email, password: pw });
+      Auth.setToken(data.token); Auth.setUser(data.user);
+      wsConnect();
+      location.href = '/pages/dashboard.html';
+    } catch(e) {
+      errEl.textContent = e.message; errEl.style.display = 'block';
+      btn.disabled = false; btn.textContent = '로그인';
+    }
+  }
+
+  async function doRegister() {
+    const name  = document.getElementById('r-name').value.trim();
+    const email = document.getElementById('r-email').value.trim();
+    const pw    = document.getElementById('r-pw').value;
+    const role  = document.getElementById('r-role').value;
+    const errEl = document.getElementById('r-err');
+    const btn   = document.getElementById('r-btn');
+    errEl.style.display = 'none';
+    if (!name || !email || pw.length < 6) {
+      errEl.textContent = '모든 필드를 올바르게 입력하세요 (비밀번호 6자 이상)';
+      errEl.style.display = 'block'; return;
+    }
+    btn.disabled = true; btn.textContent = '가입 중…';
+    try {
+      const data = await api.register({ name, email, password: pw, role });
+      Auth.setToken(data.token); Auth.setUser(data.user);
+      location.href = '/pages/dashboard.html';
+    } catch(e) {
+      errEl.textContent = e.message; errEl.style.display = 'block';
+      btn.disabled = false; btn.textContent = '계정 만들기';
+    }
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      if (document.getElementById('login-form').style.display !== 'none') doLogin();
+      else doRegister();
+    }
+  });
+</script>
+</body>
+</html>

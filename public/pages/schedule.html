@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeamFlow — 일정 관리</title>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.page-header { background:var(--surface); border-bottom:1px solid var(--border); padding:16px 28px; flex-shrink:0; display:flex; align-items:center; gap:14px; }
+.page-title { font-family:'Syne',sans-serif; font-weight:800; font-size:20px; flex:1; }
+.cal-body { flex:1; overflow-y:auto; padding:24px 28px; }
+.cal-nav { display:flex; align-items:center; gap:14px; margin-bottom:20px; }
+.cal-nav-title { font-family:'Syne',sans-serif; font-weight:800; font-size:22px; flex:1; }
+.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:1px; background:var(--border); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+.cal-day-header { background:var(--surface); padding:8px 0; text-align:center; font-size:11px; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:.06em; }
+.cal-day-header.sun { color:var(--accent3); }
+.cal-day-header.sat { color:var(--accent); }
+.cal-cell { background:var(--surface); min-height:90px; padding:8px; cursor:pointer; transition:background .15s; position:relative; }
+.cal-cell:hover { background:var(--surface2); }
+.cal-cell.other-month .cal-date { color:var(--text3); }
+.cal-cell.today { background:rgba(79,142,247,.05); }
+.cal-cell.today .cal-date { background:var(--accent); color:white; width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; }
+.cal-date { font-size:13px; font-weight:600; color:var(--text2); margin-bottom:4px; width:24px; height:24px; display:flex; align-items:center; justify-content:center; border-radius:50%; }
+.cal-event { font-size:10px; font-weight:600; padding:2px 6px; border-radius:4px; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
+.event-list-wrap { margin-top:28px; }
+.event-list-title { font-family:'Syne',sans-serif; font-weight:700; font-size:15px; margin-bottom:12px; }
+.event-item { display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 16px; margin-bottom:8px; transition:all .2s; }
+.event-item:hover { border-color:var(--border2); }
+.event-dot { width:12px; height:12px; border-radius:3px; flex-shrink:0; }
+.event-info { flex:1; }
+.event-title { font-size:13px; font-weight:600; }
+.event-date { font-size:11px; color:var(--text3); margin-top:2px; }
+</style>
+</head>
+<body>
+<div class="titlebar">
+  <div class="titlebar-dots"><div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div></div>
+  <div class="titlebar-title">TeamFlow — 일정 관리</div>
+</div>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">⚡</div><span class="nav-label">TeamFlow</span></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">메인</div>
+      <div class="nav-item" onclick="location.href='/pages/dashboard.html'"><span class="nav-icon">🏠</span><span class="nav-label">대시보드</span></div>
+      <div class="nav-item" onclick="location.href='/pages/dashboard.html'"><span class="nav-icon">📁</span><span class="nav-label">프로젝트</span></div>
+      <div class="nav-item active"><span class="nav-icon">📅</span><span class="nav-label">일정 관리</span></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">커뮤니케이션</div>
+      <div class="nav-item" onclick="location.href='/pages/chat.html'"><span class="nav-icon">💬</span><span class="nav-label">채팅</span></div>
+      <div class="nav-item" onclick="location.href='/pages/notices.html'"><span class="nav-icon">📢</span><span class="nav-label">공지사항</span></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">관리</div>
+      <div class="nav-item" onclick="location.href='/pages/duty.html'"><span class="nav-icon">📋</span><span class="nav-label">복무관리</span></div>
+      <div class="nav-item" onclick="location.href='/pages/members.html'"><span class="nav-icon">👥</span><span class="nav-label">팀원 관리</span></div>
+    </div>
+    <div class="sidebar-section" style="margin-top:4px"><div class="sidebar-label">내 프로젝트</div><div class="sidebar-proj-list" id="sidebar-proj-list"></div></div>
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-user" id="sidebar-user"></div>
+  </aside>
+  <div class="main">
+    <div class="page-header">
+      <div class="page-title">📅 일정 관리</div>
+      <button class="btn btn-primary" onclick="openNewEvent()">+ 일정 추가</button>
+    </div>
+    <div class="cal-body">
+      <div class="cal-nav">
+        <button class="btn btn-ghost btn-sm" onclick="changeMonth(-1)">‹ 이전</button>
+        <div class="cal-nav-title" id="cal-title"></div>
+        <button class="btn btn-ghost btn-sm" onclick="changeMonth(1)">다음 ›</button>
+        <button class="btn btn-ghost btn-sm" onclick="goToday()">오늘</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="event-list-wrap">
+        <div class="event-list-title">📌 이번 달 일정</div>
+        <div id="event-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="event-modal" onclick="if(event.target===this)closeEvent()">
+  <div class="modal" style="width:420px">
+    <div class="modal-header"><div class="modal-title">📅 일정 추가</div><div class="modal-close" onclick="closeEvent()">✕</div></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">일정명 *</label><input class="form-input" id="ev-title" type="text" placeholder="일정 제목"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">날짜 *</label><input class="form-input" id="ev-date" type="date"></div>
+        <div class="form-group"><label class="form-label">색상</label><input class="form-input" id="ev-color" type="color" value="#4f8ef7" style="height:42px;padding:4px 8px;cursor:pointer"></div>
+      </div>
+      <div class="form-group"><label class="form-label">설명</label><input class="form-input" id="ev-desc" type="text" placeholder="간단한 설명 (선택)"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeEvent()">취소</button>
+      <button class="btn btn-primary" onclick="submitEvent()">일정 추가</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toast-icon"></span><span id="toast-msg"></span></div>
+<script src="/js/api.js"></script>
+<script>
+if (!requireLogin()) {}
+const me = Auth.getUser();
+let cur = new Date('2026-02-01');
+let events = [];
+
+async function init() {
+  renderSidebarUser(me);
+  try {
+    const { projects } = await api.getProjects();
+    renderSidebarProjects(projects, null);
+  } catch {}
+  await loadEvents();
+}
+
+async function loadEvents() {
+  try {
+    const { events: e } = await api.getSchedule(cur.getFullYear(), cur.getMonth()+1);
+    events = e;
+    renderCalendar();
+    renderEventList();
+  } catch(e2) { showToast('❌', e2.message); }
+}
+
+function changeMonth(d) { cur.setMonth(cur.getMonth()+d); loadEvents(); }
+function goToday() { cur = new Date(); cur.setDate(1); loadEvents(); }
+
+function renderCalendar() {
+  const y = cur.getFullYear(), m = cur.getMonth();
+  document.getElementById('cal-title').textContent = `${y}년 ${m+1}월`;
+
+  const first = new Date(y,m,1); const last = new Date(y,m+1,0);
+  const startDay = first.getDay(); // 0=Sun
+  const today = new Date();
+  const todayStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+
+  const evMap = {};
+  events.forEach(e => {
+    const d = e.start_date.slice(0,10);
+    if (!evMap[d]) evMap[d] = [];
+    evMap[d].push(e);
+  });
+
+  let html = ['일','월','화','수','목','금','토'].map((d,i)=>
+    `<div class="cal-day-header ${i===0?'sun':i===6?'sat':''}">${d}</div>`).join('');
+
+  // fill prefix empty
+  for (let i=0; i<startDay; i++) {
+    const d = new Date(y,m,-(startDay-i-1));
+    html += `<div class="cal-cell other-month"><div class="cal-date">${d.getDate()}</div></div>`;
+  }
+
+  for (let d=1; d<=last.getDate(); d++) {
+    const dateStr = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = dateStr === todayStr;
+    const dayEvents = evMap[dateStr] || [];
+    const dow = new Date(y,m,d).getDay();
+    html += `<div class="cal-cell ${isToday?'today':''}" onclick="openNewEventDate('${dateStr}')">
+      <div class="cal-date" style="${dow===0?'color:var(--accent3)':dow===6?'color:var(--accent)':''}">${d}</div>
+      ${dayEvents.slice(0,3).map(e=>`<div class="cal-event" style="background:${e.color}22;color:${e.color}" onclick="event.stopPropagation()">${escHtml(e.title)}</div>`).join('')}
+      ${dayEvents.length>3?`<div style="font-size:9px;color:var(--text3);padding-left:2px">+${dayEvents.length-3}개</div>`:''}
+    </div>`;
+  }
+
+  // fill suffix
+  const total = startDay + last.getDate();
+  const remain = total % 7 === 0 ? 0 : 7 - (total % 7);
+  for (let i=1; i<=remain; i++) {
+    html += `<div class="cal-cell other-month"><div class="cal-date">${i}</div></div>`;
+  }
+
+  document.getElementById('cal-grid').innerHTML = html;
+}
+
+function renderEventList() {
+  const el = document.getElementById('event-list');
+  if (!events.length) { el.innerHTML='<div class="empty-state" style="padding:30px 0"><div class="empty-icon">📅</div><div class="empty-text">이번 달 일정이 없습니다.</div></div>'; return; }
+  el.innerHTML = events.map(e => `
+    <div class="event-item">
+      <div class="event-dot" style="background:${e.color}"></div>
+      <div class="event-info">
+        <div class="event-title">${escHtml(e.title)}</div>
+        <div class="event-date">${e.start_date}${e.project_name?` · ${e.project_name}`:''}</div>
+      </div>
+      ${e.created_by===me?.id?`<button class="btn btn-danger btn-xs" onclick="deleteEvent('${e.id}')">삭제</button>`:''}
+    </div>`).join('');
+}
+
+function openNewEvent() { document.getElementById('ev-date').value=''; document.getElementById('event-modal').classList.remove('hidden'); }
+function openNewEventDate(d) { document.getElementById('ev-date').value=d; document.getElementById('ev-title').value=''; document.getElementById('event-modal').classList.remove('hidden'); }
+function closeEvent() { document.getElementById('event-modal').classList.add('hidden'); }
+async function submitEvent() {
+  const title = document.getElementById('ev-title').value.trim();
+  const date  = document.getElementById('ev-date').value;
+  if (!title || !date) { showToast('⚠️','일정명과 날짜를 입력하세요.'); return; }
+  try {
+    await api.postSchedule({ title, description:document.getElementById('ev-desc').value, start_date:date, color:document.getElementById('ev-color').value });
+    closeEvent(); showToast('📅','일정이 추가되었습니다.'); await loadEvents();
+  } catch(e) { showToast('❌',e.message); }
+}
+async function deleteEvent(id) {
+  if (!confirm('일정을 삭제하시겠습니까?')) return;
+  try { await api.deleteSchedule(id); showToast('🗑️','삭제되었습니다.'); await loadEvents(); }
+  catch(e) { showToast('❌',e.message); }
+}
+
+init();
+</script>
+</body>
+</html>

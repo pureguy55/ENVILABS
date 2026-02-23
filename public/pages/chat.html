@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeamFlow — 채팅</title>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.chat-layout { flex:1; display:flex; overflow:hidden; }
+.chat-sidebar { width:240px; border-right:1px solid var(--border); display:flex; flex-direction:column; flex-shrink:0; background:var(--surface); }
+.chat-sidebar-top { padding:14px 16px; border-bottom:1px solid var(--border); font-family:'Syne',sans-serif; font-weight:700; font-size:14px; }
+.chat-room-list { flex:1; overflow-y:auto; padding:8px; }
+.chat-room { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; cursor:pointer; transition:all .15s; }
+.chat-room:hover { background:var(--surface2); }
+.chat-room.active { background:rgba(79,142,247,.1); }
+.chat-room-dot { width:10px; height:10px; border-radius:2px; flex-shrink:0; }
+.chat-room-name { font-size:13px; font-weight:600; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.chat-room-cnt { font-size:10px; color:var(--text3); }
+.chat-main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+.chat-topbar { height:50px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; padding:0 20px; gap:10px; flex-shrink:0; }
+.chat-topbar-name { font-family:'Syne',sans-serif; font-weight:700; font-size:15px; flex:1; }
+.chat-messages { flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:14px; }
+.chat-msg { display:flex; gap:10px; animation:fadeUp .2s ease; }
+.chat-msg.mine { flex-direction:row-reverse; }
+.chat-msg-bubble { max-width:65%; background:var(--surface2); border:1px solid var(--border); border-radius:4px 12px 12px 12px; padding:10px 14px; }
+.chat-msg.mine .chat-msg-bubble { background:rgba(79,142,247,.15); border-color:rgba(79,142,247,.3); border-radius:12px 4px 12px 12px; }
+.chat-msg-name { font-size:12px; font-weight:700; margin-bottom:4px; }
+.chat-msg.mine .chat-msg-name { text-align:right; }
+.chat-msg-text { font-size:13px; color:var(--text2); line-height:1.55; word-break:break-word; }
+.chat-msg-time { font-size:10px; color:var(--text3); margin-top:4px; }
+.chat-msg.mine .chat-msg-time { text-align:right; }
+.chat-input-wrap { border-top:1px solid var(--border); background:var(--surface); padding:12px 16px; display:flex; gap:10px; align-items:flex-end; }
+.chat-input { flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:10px 14px; color:var(--text); font-size:13px; font-family:'Noto Sans KR',sans-serif; outline:none; resize:none; min-height:42px; max-height:120px; line-height:1.55; transition:border-color .15s; overflow-y:auto; }
+.chat-input:focus { border-color:var(--accent); }
+.chat-send-btn { width:38px; height:38px; border-radius:10px; background:var(--accent); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:15px; transition:all .15s; color:white; flex-shrink:0; }
+.chat-send-btn:hover { background:#3a7ae8; transform:scale(1.05); }
+.chat-date-divider { display:flex; align-items:center; gap:10px; color:var(--text3); font-size:11px; }
+.chat-date-divider::before, .chat-date-divider::after { content:''; flex:1; height:1px; background:var(--border); }
+</style>
+</head>
+<body>
+<div class="titlebar">
+  <div class="titlebar-dots"><div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div></div>
+  <div class="titlebar-title">TeamFlow — 채팅</div>
+</div>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">⚡</div><span class="nav-label">TeamFlow</span></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">메인</div>
+      <div class="nav-item" onclick="location.href='/pages/dashboard.html'"><span class="nav-icon">🏠</span><span class="nav-label">대시보드</span></div>
+      <div class="nav-item" onclick="location.href='/pages/dashboard.html'"><span class="nav-icon">📁</span><span class="nav-label">프로젝트</span></div>
+      <div class="nav-item" onclick="location.href='/pages/schedule.html'"><span class="nav-icon">📅</span><span class="nav-label">일정 관리</span></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">커뮤니케이션</div>
+      <div class="nav-item active"><span class="nav-icon">💬</span><span class="nav-label">채팅</span></div>
+      <div class="nav-item" onclick="location.href='/pages/notices.html'"><span class="nav-icon">📢</span><span class="nav-label">공지사항</span></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">관리</div>
+      <div class="nav-item" onclick="location.href='/pages/duty.html'"><span class="nav-icon">📋</span><span class="nav-label">복무관리</span></div>
+      <div class="nav-item" onclick="location.href='/pages/members.html'"><span class="nav-icon">👥</span><span class="nav-label">팀원 관리</span></div>
+    </div>
+    <div class="sidebar-section" style="margin-top:4px">
+      <div class="sidebar-label">내 프로젝트</div>
+      <div class="sidebar-proj-list" id="sidebar-proj-list"></div>
+    </div>
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-user" id="sidebar-user"></div>
+  </aside>
+  <div class="main">
+    <div class="chat-layout">
+      <div class="chat-sidebar">
+        <div class="chat-sidebar-top">💬 채팅방</div>
+        <div class="chat-room-list" id="chat-room-list"></div>
+      </div>
+      <div class="chat-main">
+        <div class="chat-topbar">
+          <div class="chat-topbar-name" id="chat-room-name">채팅방을 선택하세요</div>
+          <div id="chat-room-members"></div>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+          <div class="empty-state"><div class="empty-icon">💬</div><div class="empty-text">좌측에서 채팅방을 선택하세요.</div></div>
+        </div>
+        <div class="chat-input-wrap" id="chat-input-wrap" style="display:none">
+          <div class="avatar av-32" id="my-av-chat"></div>
+          <textarea class="chat-input" id="chat-input" placeholder="메시지를 입력하세요… (Enter 전송)" onkeydown="onChatKey(event)" oninput="autoResize(this)"></textarea>
+          <button class="chat-send-btn" onclick="sendChat()">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"><span id="toast-icon"></span><span id="toast-msg"></span></div>
+<script src="/js/api.js"></script>
+<script>
+if (!requireLogin()) {}
+const me = Auth.getUser();
+let currentRoom = null;
+let projects = [];
+
+async function init() {
+  renderSidebarUser(me);
+  clearChatBadge();
+  if (me) { const av=document.getElementById('my-av-chat'); av.style.background=me.avatar_grad; av.textContent=me.name[0]; }
+  try {
+    const { projects: p } = await api.getProjects();
+    projects = p;
+    renderSidebarProjects(p, null);
+    renderRooms(p);
+    wsConnect();
+    wsOn('chat', msg => {
+      if (currentRoom && msg.message.project_id === currentRoom) appendMessage(msg.message, false);
+    });
+    if (p.length) selectRoom(p[0]);
+  } catch(e) { showToast('❌', e.message); }
+}
+
+function renderRooms(projects) {
+  document.getElementById('chat-room-list').innerHTML = `
+    <div class="chat-room ${currentRoom===null?'active':''}" onclick="selectRoom(null)">
+      <div class="chat-room-dot" style="background:var(--accent2)"></div>
+      <div class="chat-room-name">🌐 전체 채팅</div>
+    </div>` +
+    projects.map(p => `
+      <div class="chat-room ${currentRoom===p.id?'active':''}" onclick="selectRoom('${p.id}')">
+        <div class="chat-room-dot" style="background:${p.color}"></div>
+        <div class="chat-room-name">${p.emoji} ${escHtml(p.name)}</div>
+      </div>`).join('');
+}
+
+async function selectRoom(projOrId) {
+  const id = typeof projOrId === 'object' ? projOrId?.id : projOrId;
+  currentRoom = id ?? null;
+  renderRooms(projects);
+  const p = projects.find(x=>x.id===id);
+  document.getElementById('chat-room-name').textContent = p ? `${p.emoji} ${p.name}` : '🌐 전체 채팅';
+  document.getElementById('chat-input-wrap').style.display = 'flex';
+  try {
+    const { messages } = await api.getChat(id);
+    const box = document.getElementById('chat-messages');
+    box.innerHTML = '';
+    if (!messages.length) { box.innerHTML='<div class="empty-state"><div class="empty-icon">💬</div><div class="empty-text">아직 메시지가 없습니다. 첫 메시지를 보내보세요!</div></div>'; return; }
+    messages.forEach(m => appendMessage(m, true));
+    box.scrollTop = box.scrollHeight;
+  } catch(e) { showToast('❌', e.message); }
+}
+
+function appendMessage(m, batch) {
+  const box = document.getElementById('chat-messages');
+  const empty = box.querySelector('.empty-state');
+  if (empty) empty.remove();
+  const isMine = m.sender_id === me?.id;
+  const el = document.createElement('div');
+  el.className = `chat-msg ${isMine?'mine':''}`;
+  el.innerHTML = `
+    <div class="avatar av-32" style="background:${m.sender_grad}">${m.sender_name[0]}</div>
+    <div>
+      <div class="chat-msg-name" style="color:${isMine?'var(--accent)':'var(--text)'}">${escHtml(m.sender_name)}</div>
+      <div class="chat-msg-bubble"><div class="chat-msg-text">${escHtml(m.text)}</div></div>
+      <div class="chat-msg-time">${m.created_at.slice(11,16)}</div>
+    </div>`;
+  box.appendChild(el);
+  if (!batch) box.scrollTop = box.scrollHeight;
+}
+
+async function sendChat() {
+  const ta = document.getElementById('chat-input');
+  const text = ta.value.trim();
+  if (!text) return;
+  ta.value = ''; ta.style.height = '';
+  try {
+    wsSend({ type:'chat', project_id: currentRoom, text });
+  } catch(e) {
+    // fallback to REST
+    try { await api.postChat({ project_id: currentRoom, text }); await selectRoom(currentRoom); }
+    catch(e2) { showToast('❌', e2.message); }
+  }
+}
+
+function onChatKey(e) {
+  if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+}
+function autoResize(el) { el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,120)+'px'; }
+
+init();
+</script>
+</body>
+</html>
