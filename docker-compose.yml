@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  teamflow:
+    build: .
+    container_name: teamflow
+    ports:
+      - "4000:4000"
+    volumes:
+      - teamflow_data:/app/data
+    environment:
+      - PORT=4000
+      - JWT_SECRET=teamflow-secret-change-in-production
+      - DB_PATH=/app/data/teamflow.db
+    restart: unless-stopped
+
+volumes:
+  teamflow_data:

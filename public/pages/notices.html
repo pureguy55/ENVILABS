@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeamFlow — 공지사항</title>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.page-header { background:var(--surface); border-bottom:1px solid var(--border); padding:16px 28px; flex-shrink:0; display:flex; align-items:center; gap:14px; }
+.page-title { font-family:'Syne',sans-serif; font-weight:800; font-size:20px; flex:1; }
+.notices-body { flex:1; overflow-y:auto; padding:24px 28px; display:flex; flex-direction:column; gap:14px; max-width:860px; }
+.notice-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px 24px; transition:all .2s; animation:fadeUp .2s ease; }
+.notice-card:hover { border-color:var(--border2); }
+.notice-header { display:flex; align-items:flex-start; gap:12px; margin-bottom:12px; }
+.notice-info { flex:1; }
+.notice-title { font-family:'Syne',sans-serif; font-weight:700; font-size:16px; margin-bottom:4px; }
+.notice-meta { font-size:11px; color:var(--text3); display:flex; align-items:center; gap:8px; }
+.notice-body { font-size:13px; color:var(--text2); line-height:1.75; white-space:pre-wrap; }
+.notice-footer { margin-top:12px; display:flex; justify-content:flex-end; }
+</style>
+</head>
+<body>
+<div class="titlebar">
+  <div class="titlebar-dots"><div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div></div>
+  <div class="titlebar-title">TeamFlow — 공지사항</div>
+</div>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">⚡</div><span class="nav-label">TeamFlow</span></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">메인</div>
+      <div class="nav-item" onclick="location.href='/pages/dashboard.html'"><span class="nav-icon">🏠</span><span class="nav-label">대시보드</span></div>
+      <div class="nav-item" onclick="location.href='/pages/dashboard.html'"><span class="nav-icon">📁</span><span class="nav-label">프로젝트</span></div>
+      <div class="nav-item" onclick="location.href='/pages/schedule.html'"><span class="nav-icon">📅</span><span class="nav-label">일정 관리</span></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">커뮤니케이션</div>
+      <div class="nav-item" onclick="location.href='/pages/chat.html'"><span class="nav-icon">💬</span><span class="nav-label">채팅</span></div>
+      <div class="nav-item active"><span class="nav-icon">📢</span><span class="nav-label">공지사항</span></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">관리</div>
+      <div class="nav-item" onclick="location.href='/pages/duty.html'"><span class="nav-icon">📋</span><span class="nav-label">복무관리</span></div>
+      <div class="nav-item" onclick="location.href='/pages/members.html'"><span class="nav-icon">👥</span><span class="nav-label">팀원 관리</span></div>
+    </div>
+    <div class="sidebar-section" style="margin-top:4px"><div class="sidebar-label">내 프로젝트</div><div class="sidebar-proj-list" id="sidebar-proj-list"></div></div>
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-user" id="sidebar-user"></div>
+  </aside>
+  <div class="main">
+    <div class="page-header">
+      <div class="page-title">📢 공지사항</div>
+      <button class="btn btn-primary" onclick="openNewNotice()">+ 공지 작성</button>
+    </div>
+    <div class="notices-body" id="notices-body">
+      <div class="skeleton" style="height:120px;border-radius:14px"></div>
+      <div class="skeleton" style="height:120px;border-radius:14px"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="notice-modal" onclick="if(event.target===this)closeNotice()">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">📢 공지 작성</div><div class="modal-close" onclick="closeNotice()">✕</div></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">제목 *</label><input class="form-input" id="n-title" type="text" placeholder="공지 제목"></div>
+      <div class="form-group"><label class="form-label">내용 *</label><textarea class="form-textarea" id="n-content" placeholder="공지 내용을 입력하세요" style="min-height:160px"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeNotice()">취소</button>
+      <button class="btn btn-primary" onclick="submitNotice()">공지 등록</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toast-icon"></span><span id="toast-msg"></span></div>
+<script src="/js/api.js"></script>
+<script>
+if (!requireLogin()) {}
+const me = Auth.getUser();
+let notices = [];
+
+async function init() {
+  renderSidebarUser(me);
+  try {
+    const { projects } = await api.getProjects();
+    renderSidebarProjects(projects, null);
+    const { notices: n } = await api.getNotices();
+    notices = n; renderNotices();
+  } catch(e) { showToast('❌', e.message); }
+}
+
+function renderNotices() {
+  const body = document.getElementById('notices-body');
+  if (!notices.length) { body.innerHTML='<div class="empty-state"><div class="empty-icon">📢</div><div class="empty-text">공지사항이 없습니다.</div></div>'; return; }
+  body.innerHTML = notices.map(n => `
+    <div class="notice-card">
+      <div class="notice-header">
+        <div class="avatar av-32" style="background:${n.author_grad||'var(--accent)'}">${n.author_name[0]}</div>
+        <div class="notice-info">
+          <div class="notice-title">${escHtml(n.title)}</div>
+          <div class="notice-meta">
+            <span>${n.author_name}</span>
+            <span>·</span>
+            <span>${n.created_at.slice(0,10)}</span>
+          </div>
+        </div>
+        ${n.author_id===me?.id?`<button class="btn btn-danger btn-xs" onclick="deleteNotice('${n.id}')">삭제</button>`:''}
+      </div>
+      <div class="notice-body">${escHtml(n.content)}</div>
+    </div>`).join('');
+}
+
+function openNewNotice() { document.getElementById('notice-modal').classList.remove('hidden'); }
+function closeNotice()   { document.getElementById('notice-modal').classList.add('hidden'); document.getElementById('n-title').value=''; document.getElementById('n-content').value=''; }
+
+async function submitNotice() {
+  const title   = document.getElementById('n-title').value.trim();
+  const content = document.getElementById('n-content').value.trim();
+  if (!title || !content) { showToast('⚠️','제목과 내용을 입력하세요.'); return; }
+  try {
+    const { notice } = await api.postNotice({ title, content });
+    notices.unshift(notice); renderNotices(); closeNotice();
+    showToast('📢', '공지가 등록되었습니다.');
+  } catch(e) { showToast('❌', e.message); }
+}
+
+async function deleteNotice(id) {
+  if (!confirm('공지를 삭제하시겠습니까?')) return;
+  try { await api.deleteNotice(id); notices=notices.filter(n=>n.id!==id); renderNotices(); showToast('🗑️','삭제되었습니다.'); }
+  catch(e) { showToast('❌',e.message); }
+}
+
+init();
+</script>
+</body>
+</html>

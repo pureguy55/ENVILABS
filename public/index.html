@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeamFlow</title>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+  body { display:flex; align-items:center; justify-content:center; }
+  .loading-screen { display:flex; flex-direction:column; align-items:center; gap:20px; }
+  .logo-big { font-family:'Syne',sans-serif; font-weight:800; font-size:36px; display:flex; align-items:center; gap:12px; }
+  .logo-icon-big { width:52px; height:52px; background:linear-gradient(135deg,#4f8ef7,#7c6af7); border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:26px; }
+</style>
+</head>
+<body>
+<div class="loading-screen">
+  <div class="logo-big">
+    <div class="logo-icon-big">⚡</div>TeamFlow
+  </div>
+  <div class="spinner"></div>
+</div>
+<script src="/js/api.js"></script>
+<script>
+  // Redirect on load
+  if (Auth.isLoggedIn()) {
+    window.location.href = '/pages/dashboard.html';
+  } else {
+    window.location.href = '/pages/login.html';
+  }
+</script>
+</body>
+</html>

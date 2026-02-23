@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeamFlow — 복무관리</title>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.page-header { background:var(--surface); border-bottom:1px solid var(--border); padding:16px 28px; flex-shrink:0; display:flex; align-items:center; gap:14px; }
+.page-title { font-family:'Syne',sans-serif; font-weight:800; font-size:20px; flex:1; }
+.duty-body { flex:1; overflow-y:auto; padding:24px 28px; }
+.duty-nav { display:flex; align-items:center; gap:14px; margin-bottom:20px; }
+.duty-nav-title { font-family:'Syne',sans-serif; font-weight:800; font-size:20px; flex:1; }
+.duty-table { width:100%; border-collapse:collapse; background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+.duty-table th { background:var(--surface2); padding:10px 16px; text-align:left; font-size:11px; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:.06em; border-bottom:1px solid var(--border); }
+.duty-table td { padding:12px 16px; border-bottom:1px solid var(--border); font-size:13px; }
+.duty-table tr:last-child td { border-bottom:none; }
+.duty-table tr:hover td { background:var(--surface2); }
+.duty-type { display:inline-flex; align-items:center; gap:4px; padding:3px 10px; border-radius:99px; font-size:11px; font-weight:700; }
+.dt-normal  { background:rgba(79,209,160,.15); color:var(--success); }
+.dt-remote  { background:rgba(79,142,247,.15); color:var(--accent); }
+.dt-leave   { background:rgba(247,106,106,.15); color:var(--accent3); }
+.dt-outside { background:rgba(245,200,66,.15); color:var(--warning); }
+.dt-half    { background:rgba(124,106,247,.15); color:var(--accent2); }
+.summary-cards { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:24px; }
+.summary-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px 16px; text-align:center; }
+.summary-card-val { font-family:'Syne',sans-serif; font-weight:800; font-size:24px; }
+.summary-card-label { font-size:11px; color:var(--text3); margin-top:2px; }
+</style>
+</head>
+<body>
+<div class="titlebar">
+  <div class="titlebar-dots"><div class="dot dot-red"></div><div class="dot dot-yellow"></div><div class="dot dot-green"></div></div>
+  <div class="titlebar-title">TeamFlow — 복무관리</div>
+</div>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">⚡</div><span class="nav-label">TeamFlow</span></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">메인</div>
+      <div class="nav-item" onclick="location.href='/pages/dashboard.html'"><span class="nav-icon">🏠</span><span class="nav-label">대시보드</span></div>
+      <div class="nav-item" onclick="location.href='/pages/dashboard.html'"><span class="nav-icon">📁</span><span class="nav-label">프로젝트</span></div>
+      <div class="nav-item" onclick="location.href='/pages/schedule.html'"><span class="nav-icon">📅</span><span class="nav-label">일정 관리</span></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">커뮤니케이션</div>
+      <div class="nav-item" onclick="location.href='/pages/chat.html'"><span class="nav-icon">💬</span><span class="nav-label">채팅</span></div>
+      <div class="nav-item" onclick="location.href='/pages/notices.html'"><span class="nav-icon">📢</span><span class="nav-label">공지사항</span></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">관리</div>
+      <div class="nav-item active"><span class="nav-icon">📋</span><span class="nav-label">복무관리</span></div>
+      <div class="nav-item" onclick="location.href='/pages/members.html'"><span class="nav-icon">👥</span><span class="nav-label">팀원 관리</span></div>
+    </div>
+    <div class="sidebar-section" style="margin-top:4px"><div class="sidebar-label">내 프로젝트</div><div class="sidebar-proj-list" id="sidebar-proj-list"></div></div>
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-user" id="sidebar-user"></div>
+  </aside>
+  <div class="main">
+    <div class="page-header">
+      <div class="page-title">📋 복무관리</div>
+      <button class="btn btn-primary" onclick="openNewDuty()">+ 복무 기록 추가</button>
+    </div>
+    <div class="duty-body">
+      <div class="duty-nav">
+        <button class="btn btn-ghost btn-sm" onclick="changeMonth(-1)">‹ 이전</button>
+        <div class="duty-nav-title" id="duty-month-title"></div>
+        <button class="btn btn-ghost btn-sm" onclick="changeMonth(1)">다음 ›</button>
+      </div>
+      <div class="summary-cards" id="summary-cards"></div>
+      <table class="duty-table" id="duty-table">
+        <thead><tr><th>날짜</th><th>이름</th><th>유형</th><th>비고</th><th></th></tr></thead>
+        <tbody id="duty-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="duty-modal" onclick="if(event.target===this)closeDuty()">
+  <div class="modal" style="width:400px">
+    <div class="modal-header"><div class="modal-title">📋 복무 기록 추가</div><div class="modal-close" onclick="closeDuty()">✕</div></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">날짜 *</label><input class="form-input" id="d-date" type="date"></div>
+        <div class="form-group"><label class="form-label">유형 *</label>
+          <select class="form-select" id="d-type">
+            <option value="정상근무">정상근무</option>
+            <option value="재택근무">재택근무</option>
+            <option value="연차">연차</option>
+            <option value="반차">반차</option>
+            <option value="외근">외근</option>
+          </select></div>
+      </div>
+      <div class="form-group"><label class="form-label">비고</label><input class="form-input" id="d-note" type="text" placeholder="메모 (선택)"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeDuty()">취소</button>
+      <button class="btn btn-primary" onclick="submitDuty()">기록 추가</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toast-icon"></span><span id="toast-msg"></span></div>
+<script src="/js/api.js"></script>
+<script>
+if (!requireLogin()) {}
+const me = Auth.getUser();
+let curDate = new Date('2026-02-01');
+let records = [];
+
+async function init() {
+  renderSidebarUser(me);
+  try {
+    const { projects } = await api.getProjects();
+    renderSidebarProjects(projects, null);
+  } catch {}
+  await loadDuty();
+}
+
+async function loadDuty() {
+  const monthStr = `${curDate.getFullYear()}-${String(curDate.getMonth()+1).padStart(2,'0')}`;
+  document.getElementById('duty-month-title').textContent = `${curDate.getFullYear()}년 ${curDate.getMonth()+1}월`;
+  try {
+    const { records: r } = await api.getDuty(monthStr);
+    records = r; renderSummary(); renderTable();
+  } catch(e) { showToast('❌', e.message); }
+}
+
+function changeMonth(d) { curDate.setMonth(curDate.getMonth()+d); loadDuty(); }
+
+const TYPE_CLS = { '정상근무':'dt-normal','재택근무':'dt-remote','연차':'dt-leave','반차':'dt-half','외근':'dt-outside' };
+
+function renderSummary() {
+  const types = ['정상근무','재택근무','연차','반차','외근'];
+  document.getElementById('summary-cards').innerHTML = types.map(t => {
+    const cnt = records.filter(r=>r.type===t).length;
+    return `<div class="summary-card"><div class="summary-card-val" style="${cnt>0?'color:var(--accent)':''}">${cnt}</div><div class="summary-card-label">${t}</div></div>`;
+  }).join('');
+}
+
+function renderTable() {
+  const tbody = document.getElementById('duty-tbody');
+  if (!records.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text3)">이번 달 복무 기록이 없습니다.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = records.map(r => `
+    <tr>
+      <td>${r.date}</td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="avatar av-22" style="background:${r.avatar_grad}">${r.user_name[0]}</div>${escHtml(r.user_name)}</div></td>
+      <td><span class="duty-type ${TYPE_CLS[r.type]||'dt-normal'}">${r.type}</span></td>
+      <td style="color:var(--text2)">${escHtml(r.note||'')}</td>
+      <td>${r.user_id===me?.id?`<button class="btn btn-danger btn-xs" onclick="deleteDuty('${r.id}')">삭제</button>`:''}</td>
+    </tr>`).join('');
+}
+
+function openNewDuty() {
+  document.getElementById('d-date').value = new Date().toISOString().slice(0,10);
+  document.getElementById('duty-modal').classList.remove('hidden');
+}
+function closeDuty() { document.getElementById('duty-modal').classList.add('hidden'); }
+
+async function submitDuty() {
+  const date = document.getElementById('d-date').value;
+  const type = document.getElementById('d-type').value;
+  if (!date) { showToast('⚠️','날짜를 선택하세요.'); return; }
+  try {
+    await api.postDuty({ date, type, note: document.getElementById('d-note').value });
+    closeDuty(); showToast('✅','복무 기록이 추가되었습니다.'); await loadDuty();
+  } catch(e) { showToast('❌', e.message); }
+}
+
+async function deleteDuty(id) {
+  if (!confirm('삭제하시겠습니까?')) return;
+  try { await api.deleteDuty(id); showToast('🗑️','삭제되었습니다.'); await loadDuty(); }
+  catch(e) { showToast('❌', e.message); }
+}
+
+init();
+</script>
+</body>
+</html>
