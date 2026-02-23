@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeamFlow — 프로젝트 상세 · 댓글</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0d0f14;
+  --surface: #161a22;
+  --surface2: #1e2330;
+  --surface3: #242938;
+  --border: #2a3040;
+  --border2: #323a4f;
+  --accent: #4f8ef7;
+  --accent2: #7c6af7;
+  --accent3: #f76a6a;
+  --success: #4fd1a0;
+  --warning: #f5c842;
+  --text: #e8eaf0;
+  --text2: #8b92a8;
+  --text3: #4a5168;
+  --proj-color: #4f8ef7;
+}
+
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TITLEBAR ── */
+.titlebar {
+  height: 38px;
+  background: #0a0c10;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  position: relative;
+}
+.titlebar-dots { display: flex; gap: 6px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; }
+.dot-red   { background: #ff5f57; }
+.dot-yellow{ background: #febc2e; }
+.dot-green { background: #28c840; }
+.titlebar-title {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600;
+  color: var(--text2); letter-spacing: .05em;
+}
+
+.app { display: flex; flex: 1; overflow: hidden; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 220px; background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; flex-shrink: 0;
+}
+.sidebar-logo {
+  padding: 18px 16px 12px;
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px;
+  letter-spacing: -.02em; display: flex; align-items: center; gap: 8px;
+}
+.logo-icon {
+  width: 28px; height: 28px;
+  background: linear-gradient(135deg, #4f8ef7, #7c6af7);
+  border-radius: 8px; display: flex; align-items: center;
+  justify-content: center; font-size: 14px;
+}
+.sidebar-section { padding: 8px 10px 4px; }
+.sidebar-label {
+  font-size: 10px; font-weight: 700; letter-spacing: .1em;
+  color: var(--text3); text-transform: uppercase; padding: 0 6px 6px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 10px; border-radius: 8px; cursor: pointer;
+  transition: all .15s; font-size: 13.5px; color: var(--text2); position: relative;
+}
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: rgba(79,142,247,.12); color: var(--accent); }
+.nav-item.active::before {
+  content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  width: 3px; height: 60%; background: var(--accent); border-radius: 0 2px 2px 0;
+}
+.nav-icon { font-size: 15px; width: 18px; text-align: center; }
+.nav-badge {
+  margin-left: auto; background: var(--accent3); color: white;
+  font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 99px;
+}
+
+.sidebar-proj-list { padding: 4px 10px; }
+.sidebar-proj-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px; border-radius: 8px; cursor: pointer;
+  transition: all .15s; font-size: 12.5px; color: var(--text2);
+}
+.sidebar-proj-item:hover { background: var(--surface2); color: var(--text); }
+.sidebar-proj-item.active { color: var(--text); background: var(--surface2); }
+.sidebar-proj-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+.sidebar-spacer { flex: 1; }
+.sidebar-user {
+  padding: 12px 16px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px; cursor: pointer;
+}
+.s-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: linear-gradient(135deg, #7c6af7, #f76a6a);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0;
+}
+.user-info { flex: 1; min-width: 0; }
+.user-name { font-size: 13px; font-weight: 500; }
+.user-role { font-size: 11px; color: var(--text3); }
+
+/* ── MAIN ── */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+/* ── PROJECT HEADER ── */
+.proj-header {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 0; flex-shrink: 0; overflow: hidden;
+}
+.proj-header-color-bar { height: 3px; background: var(--proj-color); }
+.proj-header-inner {
+  padding: 14px 22px; display: flex; align-items: center; gap: 14px;
+}
+.proj-back {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: var(--surface2); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 14px; color: var(--text2);
+  transition: all .15s; flex-shrink: 0;
+}
+.proj-back:hover { color: var(--text); border-color: var(--text3); }
+.proj-title-wrap { flex: 1; min-width: 0; }
+.proj-title {
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px;
+  line-height: 1.2; display: flex; align-items: center; gap: 10px;
+}
+.proj-subtitle { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.proj-header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.proj-members { display: flex; }
+.pm-av {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+  border: 2px solid var(--surface); margin-left: -8px;
+  cursor: pointer; transition: transform .15s; flex-shrink: 0;
+}
+.pm-av:first-child { margin-left: 0; }
+.pm-av:hover { transform: scale(1.15); z-index: 2; }
+
+.btn {
+  padding: 7px 14px; border-radius: 8px; border: none;
+  cursor: pointer; font-family: 'Noto Sans KR', sans-serif;
+  font-size: 12px; font-weight: 500; transition: all .15s;
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+}
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:hover { background: #3a7ae8; }
+.btn-ghost { background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+.btn-ghost:hover { color: var(--text); border-color: var(--text3); }
+.btn-ghost.on { background: rgba(79,142,247,.1); color: var(--accent); border-color: rgba(79,142,247,.3); }
+.btn-sm { padding: 5px 10px; font-size: 11px; }
+
+/* ── STATS BAR ── */
+.stats-bar {
+  display: flex; gap: 0;
+  border-bottom: 1px solid var(--border); background: var(--surface); flex-shrink: 0;
+}
+.stat-item { flex: 1; padding: 10px 20px; border-right: 1px solid var(--border); }
+.stat-item:last-child { border-right: none; }
+.stat-label {
+  font-size: 10.5px; color: var(--text3); font-weight: 700;
+  text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px;
+}
+.stat-val { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; line-height: 1; }
+.stat-val-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.prog-track { height: 4px; background: var(--surface3); border-radius: 99px; overflow: hidden; margin-top: 5px; }
+.prog-fill { height: 100%; border-radius: 99px; }
+
+/* ── BODY LAYOUT: 3 columns ── */
+.body-layout { flex: 1; display: flex; overflow: hidden; }
+
+/* ── TASK PANEL (left) ── */
+.task-panel {
+  width: 420px; flex-shrink: 0; border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.task-panel-top {
+  padding: 12px 14px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+}
+.task-panel-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; flex: 1; }
+.task-filter-row {
+  display: flex; gap: 3px; padding: 8px 10px;
+  border-bottom: 1px solid var(--border); flex-shrink: 0; flex-wrap: wrap;
+}
+.tf-chip {
+  padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 600;
+  cursor: pointer; border: 1px solid var(--border); color: var(--text3);
+  background: transparent; transition: all .15s;
+}
+.tf-chip:hover { color: var(--text2); }
+.tf-chip.on { border-color: var(--accent); color: var(--accent); background: rgba(79,142,247,.1); }
+
+.task-list { flex: 1; overflow-y: auto; padding: 8px 10px; }
+.task-group-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 6px 5px; cursor: pointer; margin-top: 4px;
+}
+.tgh-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.tgh-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .07em; color: var(--text3); flex: 1;
+}
+.tgh-count { font-size: 10px; color: var(--text3); background: var(--surface3); padding: 1px 6px; border-radius: 99px; }
+.tgh-arrow { font-size: 10px; color: var(--text3); transition: transform .2s; }
+.tgh-arrow.closed { transform: rotate(-90deg); }
+
+.task-card {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 12px; border-radius: 10px; cursor: pointer;
+  transition: all .18s; margin-bottom: 3px; border: 1px solid transparent;
+  position: relative; animation: fadeUp .2s ease both;
+}
+.task-card:hover { background: var(--surface2); }
+.task-card.selected {
+  background: rgba(79,142,247,.07); border-color: rgba(79,142,247,.22);
+}
+.task-card.selected::before {
+  content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  width: 3px; height: 65%; background: var(--accent); border-radius: 0 2px 2px 0;
+}
+
+.task-check {
+  width: 18px; height: 18px; border-radius: 5px;
+  border: 2px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 1px; cursor: pointer; transition: all .15s;
+}
+.task-check.done { background: var(--success); border-color: var(--success); }
+.task-check.done::after { content: '✓'; color: white; font-size: 10px; font-weight: 800; }
+
+.task-body { flex: 1; min-width: 0; }
+.task-name { font-size: 13px; font-weight: 600; line-height: 1.35; margin-bottom: 4px; }
+.task-name.done-text { text-decoration: line-through; color: var(--text3); }
+.task-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.task-assignee { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text2); }
+.t-av {
+  width: 16px; height: 16px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 8px; font-weight: 700; flex-shrink: 0;
+}
+.task-due { font-size: 11px; }
+.task-due.overdue { color: var(--accent3); }
+.task-due.soon { color: var(--warning); }
+.task-due.ok { color: var(--text3); }
+.task-pct-pill { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 99px; }
+.task-comment-cnt {
+  margin-left: auto; display: flex; align-items: center; gap: 3px;
+  font-size: 11px; color: var(--text3); flex-shrink: 0; cursor: pointer;
+  transition: color .12s;
+}
+.task-comment-cnt:hover { color: var(--accent); }
+.task-comment-cnt.has-comments { color: var(--accent); }
+
+/* ── DETAIL + COMMENT PANEL (right) ── */
+.detail-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+/* detail top */
+.detail-topbar {
+  height: 50px; background: var(--surface); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 20px; gap: 10px; flex-shrink: 0;
+}
+.detail-topbar-title {
+  font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; flex: 1;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* tab switcher */
+.detail-tabs {
+  display: flex; border-bottom: 1px solid var(--border);
+  background: var(--surface); flex-shrink: 0;
+}
+.detail-tab {
+  flex: 1; padding: 10px 0; text-align: center; font-size: 12px; font-weight: 600;
+  cursor: pointer; color: var(--text3); border-bottom: 2px solid transparent;
+  transition: all .15s; display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+.detail-tab:hover { color: var(--text2); }
+.detail-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.dt-badge {
+  background: rgba(79,142,247,.2); color: var(--accent);
+  font-size: 10px; padding: 1px 6px; border-radius: 99px; font-weight: 700;
+}
+
+.detail-body { flex: 1; overflow-y: auto; display: none; }
+.detail-body.active { display: block; }
+
+/* ── TASK DETAIL VIEW ── */
+.task-detail-content { padding: 22px 24px; }
+.tdc-section { margin-bottom: 22px; }
+.tdc-label {
+  font-size: 10.5px; font-weight: 700; color: var(--text3);
+  text-transform: uppercase; letter-spacing: .07em; margin-bottom: 8px;
+}
+.tdc-title {
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px;
+  line-height: 1.3; margin-bottom: 14px;
+}
+.tdc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tdc-field { background: var(--surface2); border-radius: 10px; padding: 12px 14px; }
+.tdc-field-label {
+  font-size: 10.5px; color: var(--text3); font-weight: 700;
+  text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px;
+}
+.tdc-field-val { font-size: 13px; color: var(--text); font-weight: 500; display: flex; align-items: center; gap: 7px; }
+.progress-track-full { height: 8px; background: var(--surface3); border-radius: 99px; overflow: hidden; }
+.progress-fill-full { height: 100%; border-radius: 99px; transition: width .4s ease; }
+
+.status-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 700;
+}
+.s-todo   { background: rgba(74,81,104,.35); color: var(--text2); }
+.s-doing  { background: rgba(79,142,247,.18); color: var(--accent); }
+.s-review { background: rgba(245,200,66,.18); color: var(--warning); }
+.s-done   { background: rgba(79,209,160,.18); color: var(--success); }
+.s-hold   { background: rgba(247,106,106,.12); color: var(--accent3); }
+.p-high   { background: rgba(247,106,106,.15); color: var(--accent3); }
+.p-mid    { background: rgba(245,200,66,.15); color: var(--warning); }
+.p-low    { background: rgba(74,81,104,.3); color: var(--text2); }
+
+.file-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 7px; padding: 5px 10px; font-size: 11px;
+  cursor: pointer; transition: all .15s;
+}
+.file-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+.tdc-description {
+  background: var(--surface2); border-radius: 10px;
+  padding: 14px; font-size: 13px; color: var(--text2); line-height: 1.7;
+}
+
+/* ── COMMENT PANEL ── */
+.comment-panel { display: flex; flex-direction: column; height: 100%; }
+
+/* comment list */
+.comment-list {
+  flex: 1; overflow-y: auto; padding: 16px 20px;
+  display: flex; flex-direction: column; gap: 0;
+}
+
+.comment-thread { margin-bottom: 18px; }
+.comment-item { display: flex; gap: 10px; position: relative; }
+.comment-av {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; flex-shrink: 0;
+}
+.comment-av.sm { width: 26px; height: 26px; font-size: 10px; }
+.comment-bubble-wrap { flex: 1; min-width: 0; }
+.comment-bubble {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 4px 12px 12px 12px; padding: 11px 14px;
+  transition: border-color .15s;
+}
+.comment-bubble:hover { border-color: var(--border2); }
+.comment-bubble.pinned {
+  border-color: rgba(79,142,247,.3); background: rgba(79,142,247,.04);
+}
+.comment-bubble.mention { border-left: 3px solid var(--accent2); }
+.comment-header { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.comment-author { font-size: 13px; font-weight: 700; }
+.comment-time { font-size: 11px; color: var(--text3); }
+.comment-pin-badge {
+  font-size: 10px; color: var(--accent);
+  background: rgba(79,142,247,.12); padding: 1px 7px;
+  border-radius: 99px; font-weight: 700;
+}
+.comment-text { font-size: 13px; color: var(--text2); line-height: 1.65; word-break: break-word; }
+.comment-text .mention { color: var(--accent); font-weight: 600; cursor: pointer; }
+.comment-text .mention:hover { text-decoration: underline; }
+.comment-text code {
+  background: var(--surface3); padding: 1px 5px; border-radius: 4px;
+  font-size: 12px; font-family: monospace; color: var(--success);
+}
+
+.comment-actions { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+.ca-btn {
+  padding: 3px 8px; border-radius: 6px; font-size: 11px; color: var(--text3);
+  cursor: pointer; transition: all .12s; background: transparent; border: none;
+  font-family: 'Noto Sans KR', sans-serif; display: flex; align-items: center; gap: 3px;
+}
+.ca-btn:hover { background: var(--surface3); color: var(--text2); }
+.ca-btn.liked { color: var(--accent3); }
+.ca-btn.liked:hover { color: var(--accent3); }
+.reaction-strip { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+.reaction {
+  display: inline-flex; align-items: center; gap: 3px;
+  background: var(--surface3); border: 1px solid var(--border);
+  border-radius: 99px; padding: 2px 8px; font-size: 11px; cursor: pointer; transition: all .12s;
+}
+.reaction:hover { border-color: var(--accent); }
+.reaction.mine { background: rgba(79,142,247,.12); border-color: rgba(79,142,247,.3); color: var(--accent); }
+
+/* reply thread */
+.reply-thread {
+  margin-left: 42px; margin-top: 8px;
+  display: flex; flex-direction: column; gap: 8px;
+  padding-left: 12px; border-left: 2px solid var(--border);
+}
+.reply-item { display: flex; gap: 8px; }
+
+/* reply toggle */
+.reply-toggle-btn {
+  margin-left: 42px; margin-top: 6px; font-size: 11px; color: var(--accent);
+  cursor: pointer; padding: 3px 6px; border-radius: 6px;
+  transition: background .12s; display: inline-flex; align-items: center; gap: 4px;
+  background: transparent; border: none; font-family: 'Noto Sans KR', sans-serif;
+}
+.reply-toggle-btn:hover { background: rgba(79,142,247,.08); }
+
+/* COMMENT INPUT */
+.comment-input-area { flex-shrink: 0; border-top: 1px solid var(--border); background: var(--surface); }
+.comment-input-toolbar { display: flex; gap: 2px; padding: 8px 16px 0; align-items: center; }
+.cit-btn {
+  width: 28px; height: 28px; border-radius: 6px; background: transparent; border: none;
+  color: var(--text3); font-size: 12px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; transition: all .12s;
+}
+.cit-btn:hover { background: var(--surface3); color: var(--text2); }
+
+.comment-input-wrap { display: flex; gap: 10px; align-items: flex-end; padding: 8px 14px 12px; }
+.comment-self-av {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: linear-gradient(135deg, #7c6af7, #f76a6a);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0;
+}
+.comment-input-box { flex: 1; position: relative; }
+.comment-textarea {
+  width: 100%; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 42px 10px 14px;
+  color: var(--text); font-size: 13px; font-family: 'Noto Sans KR', sans-serif;
+  outline: none; resize: none; line-height: 1.55;
+  min-height: 42px; max-height: 160px; overflow-y: auto;
+  transition: border-color .15s;
+}
+.comment-textarea:focus { border-color: var(--accent); }
+.comment-send-btn {
+  position: absolute; right: 8px; bottom: 7px;
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--accent); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; transition: all .15s; color: white;
+}
+.comment-send-btn:hover { background: #3a7ae8; transform: scale(1.05); }
+.comment-send-btn:disabled { background: var(--border); cursor: not-allowed; transform: none; }
+.comment-input-hint {
+  font-size: 10.5px; color: var(--text3); padding: 0 14px 8px 54px;
+  display: flex; align-items: center; gap: 8px;
+}
+.mention-popup {
+  position: absolute; bottom: calc(100% + 6px); left: 0;
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 10px; width: 200px; overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0,0,0,.4);
+  display: none; z-index: 50;
+}
+.mention-popup.open { display: block; animation: fadeUp .15s ease; }
+.mention-item { display: flex; align-items: center; gap: 8px; padding: 8px 12px; cursor: pointer; transition: background .1s; }
+.mention-item:hover { background: var(--surface2); }
+.mention-item-av {
+  width: 24px; height: 24px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; flex-shrink: 0;
+}
+.mention-item-name { font-size: 12px; font-weight: 600; }
+.mention-item-role { font-size: 10px; color: var(--text3); }
+
+/* EMOJI PICKER */
+.emoji-picker {
+  display: none; position: absolute; bottom: calc(100% + 6px); right: 0;
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 12px; padding: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 50; width: 240px;
+}
+.emoji-picker.open { display: block; animation: fadeUp .15s ease; }
+.emoji-grid { display: flex; flex-wrap: wrap; gap: 4px; }
+.emoji-btn {
+  width: 32px; height: 32px; border-radius: 7px; border: none;
+  background: transparent; font-size: 17px; cursor: pointer;
+  transition: background .1s; display: flex; align-items: center; justify-content: center;
+}
+.emoji-btn:hover { background: var(--surface2); }
+
+/* empty state */
+.empty-state {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 50px 20px; gap: 10px; color: var(--text3);
+}
+.empty-icon { font-size: 36px; opacity: .4; }
+.empty-text { font-size: 13px; text-align: center; line-height: 1.5; }
+
+/* toast */
+.toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 999;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 18px; font-size: 13px; color: var(--text2);
+  box-shadow: 0 8px 24px rgba(0,0,0,.4);
+  display: flex; align-items: center; gap: 10px;
+  transform: translateY(20px); opacity: 0; pointer-events: none; transition: all .25s ease;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* Add Task Modal */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  animation: fadeIn .2s ease;
+}
+.modal-overlay.hidden { display: none; }
+.modal {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; width: 500px; max-width: 95vw;
+  box-shadow: 0 20px 60px rgba(0,0,0,.6);
+  animation: fadeUp .25s ease;
+}
+.modal-header {
+  padding: 20px 24px 16px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.modal-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 17px; }
+.modal-close {
+  width: 30px; height: 30px; border-radius: 8px; background: var(--surface2);
+  border: 1px solid var(--border); display: flex; align-items: center;
+  justify-content: center; cursor: pointer; font-size: 16px; color: var(--text2);
+  transition: all .15s;
+}
+.modal-close:hover { color: var(--text); border-color: var(--text3); }
+.modal-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+.modal-footer { padding: 14px 24px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-label { font-size: 11px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; }
+.form-input, .form-select, .form-textarea {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 9px 12px; color: var(--text);
+  font-family: 'Noto Sans KR', sans-serif; font-size: 13px; outline: none;
+  transition: border-color .15s; width: 100%;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+.form-select { cursor: pointer; }
+.form-select option { background: var(--surface2); }
+.form-textarea { resize: vertical; min-height: 80px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Grouping labels */
+.group-label-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 6px 4px; margin-top: 8px; margin-bottom: 2px;
+}
+.group-label-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.group-label-text {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--text3);
+}
+.group-label-count {
+  font-size: 10px; color: var(--text3); background: var(--surface3);
+  padding: 1px 6px; border-radius: 99px;
+}
+
+/* Reply active highlight */
+.reply-target-hint {
+  background: rgba(79,142,247,.08); border: 1px solid rgba(79,142,247,.2);
+  border-radius: 8px; padding: 6px 12px; font-size: 11px; color: var(--accent);
+  display: flex; align-items: center; gap: 8px; margin: 0 14px 4px;
+}
+.reply-hint-close {
+  margin-left: auto; cursor: pointer; font-size: 13px; color: var(--text3);
+  transition: color .12s;
+}
+.reply-hint-close:hover { color: var(--accent3); }
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+
+<!-- TITLEBAR -->
+<div class="titlebar">
+  <div class="titlebar-dots">
+    <div class="dot dot-red"></div>
+    <div class="dot dot-yellow"></div>
+    <div class="dot dot-green"></div>
+  </div>
+  <div class="titlebar-title">TeamFlow — 프로젝트 상세</div>
+</div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">⚡</div>TeamFlow
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">메인</div>
+      <div class="nav-item active"><span class="nav-icon">📁</span>프로젝트</div>
+      <div class="nav-item"><span class="nav-icon">📅</span>일정 관리</div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">커뮤니케이션</div>
+      <div class="nav-item"><span class="nav-icon">💬</span>채팅<span class="nav-badge">3</span></div>
+      <div class="nav-item"><span class="nav-icon">📢</span>공지사항</div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">관리</div>
+      <div class="nav-item"><span class="nav-icon">📋</span>복무관리</div>
+      <div class="nav-item"><span class="nav-icon">👥</span>팀원 관리</div>
+      <div class="nav-item"><span class="nav-icon">🗄️</span>데이터베이스</div>
+    </div>
+    <div class="sidebar-section" style="margin-top:4px">
+      <div class="sidebar-label">내 프로젝트</div>
+      <div class="sidebar-proj-list">
+        <div class="sidebar-proj-item active">
+          <div class="sidebar-proj-dot" style="background:#4f8ef7"></div>웹사이트 리뉴얼
+        </div>
+        <div class="sidebar-proj-item">
+          <div class="sidebar-proj-dot" style="background:#7c6af7"></div>CRM 시스템 구축
+        </div>
+        <div class="sidebar-proj-item">
+          <div class="sidebar-proj-dot" style="background:#4fd1a0"></div>마케팅 캠페인 Q1
+        </div>
+        <div class="sidebar-proj-item">
+          <div class="sidebar-proj-dot" style="background:#f76a6a"></div>앱 베타 테스트
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-user">
+      <div class="s-avatar">김</div>
+      <div class="user-info">
+        <div class="user-name">김민준</div>
+        <div class="user-role">관리자</div>
+      </div>
+      <span style="color:var(--text3);font-size:14px;cursor:pointer">⚙</span>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- PROJECT HEADER -->
+    <div class="proj-header">
+      <div class="proj-header-color-bar" style="background:#4f8ef7"></div>
+      <div class="proj-header-inner">
+        <div class="proj-back" onclick="showToast('◀','프로젝트 목록으로 돌아가기')">‹</div>
+        <div class="proj-title-wrap">
+          <div class="proj-title">
+            🌐 웹사이트 리뉴얼
+            <span style="font-size:11px;font-weight:600;color:var(--accent);background:rgba(79,142,247,.12);padding:2px 9px;border-radius:99px">진행 중</span>
+          </div>
+          <div class="proj-subtitle">마감 D-64 · 업무 7개 · 2026.01.05 ~ 2026.04.28</div>
+        </div>
+        <div class="proj-header-right">
+          <div class="proj-members" id="proj-members"></div>
+          <button class="btn btn-ghost btn-sm" onclick="showToast('⚙️','프로젝트 설정')">⚙ 설정</button>
+          <button class="btn btn-primary btn-sm" onclick="openAddTask()">+ 업무 추가</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS BAR -->
+    <div class="stats-bar" id="stats-bar"></div>
+
+    <!-- BODY -->
+    <div class="body-layout">
+
+      <!-- TASK LIST PANEL -->
+      <div class="task-panel">
+        <div class="task-panel-top">
+          <div class="task-panel-title">📋 업무 목록</div>
+          <div style="display:flex;gap:4px">
+            <button class="btn btn-ghost btn-sm" onclick="setGrouping('status',this)">상태별</button>
+            <button class="btn btn-ghost btn-sm" onclick="setGrouping('priority',this)">우선순위별</button>
+            <button class="btn btn-ghost btn-sm on" id="btn-group-none" onclick="setGrouping('none',this)">전체</button>
+          </div>
+        </div>
+        <div class="task-filter-row">
+          <span class="tf-chip on" onclick="setTaskFilter('all',this)">전체</span>
+          <span class="tf-chip" onclick="setTaskFilter('todo',this)">대기</span>
+          <span class="tf-chip" onclick="setTaskFilter('doing',this)">진행 중</span>
+          <span class="tf-chip" onclick="setTaskFilter('review',this)">검토</span>
+          <span class="tf-chip" onclick="setTaskFilter('done',this)">완료</span>
+        </div>
+        <div class="task-list" id="task-list"></div>
+      </div>
+
+      <!-- DETAIL + COMMENT PANEL -->
+      <div class="detail-panel">
+        <div class="detail-topbar">
+          <div class="detail-topbar-title" id="detail-topbar-title">업무를 선택하세요</div>
+          <div id="detail-topbar-actions"></div>
+        </div>
+        <div class="detail-tabs" id="detail-tabs" style="display:none">
+          <div class="detail-tab active" id="dtab-detail" onclick="switchDetailTab('detail')">📄 업무 상세</div>
+          <div class="detail-tab" id="dtab-comment" onclick="switchDetailTab('comment')">
+            💬 댓글 <span class="dt-badge" id="comment-count-badge">0</span>
+          </div>
+        </div>
+
+        <!-- TASK DETAIL VIEW -->
+        <div class="detail-body active" id="dbody-detail">
+          <div class="empty-state">
+            <div class="empty-icon">👈</div>
+            <div class="empty-text">좌측에서 업무를 선택하면<br>상세 내용과 댓글을 확인할 수 있어요.</div>
+          </div>
+        </div>
+
+        <!-- COMMENT VIEW -->
+        <div class="detail-body" id="dbody-comment" style="display:flex;flex-direction:column;overflow:hidden">
+          <div class="comment-panel">
+            <div class="comment-list" id="comment-list"></div>
+            <div id="reply-hint-bar"></div>
+            <div class="comment-input-area">
+              <div class="comment-input-toolbar">
+                <button class="cit-btn" title="굵게" onclick="insertMd('**','**')"><b style="font-family:serif">B</b></button>
+                <button class="cit-btn" title="기울임" onclick="insertMd('*','*')"><i style="font-family:serif">I</i></button>
+                <button class="cit-btn" title="코드" onclick="insertMd('`','`')" style="font-family:monospace;font-size:13px">{ }</button>
+                <button class="cit-btn" title="@멘션" onclick="triggerMention()" style="font-weight:700;color:var(--accent)">@</button>
+                <button class="cit-btn" title="이모지" onclick="toggleEmojiPicker()" id="emoji-trigger-btn">😊</button>
+                <span style="margin-left:auto;font-size:11px;color:var(--text3);line-height:28px">핀 고정:</span>
+                <input type="checkbox" id="pin-check"
+                  style="accent-color:var(--accent);margin-left:4px;cursor:pointer;width:14px;height:14px"
+                  title="이 댓글을 핀 고정합니다">
+              </div>
+              <div class="comment-input-wrap">
+                <div class="comment-self-av">김</div>
+                <div class="comment-input-box">
+                  <div class="mention-popup" id="mention-popup"></div>
+                  <div class="emoji-picker" id="emoji-picker">
+                    <div class="emoji-grid" id="emoji-grid"></div>
+                  </div>
+                  <textarea class="comment-textarea" id="comment-textarea"
+                    placeholder="댓글을 입력하세요… (@멘션 가능)"
+                    oninput="onCommentInput(this)"
+                    onkeydown="onCommentKeydown(event)"></textarea>
+                  <button class="comment-send-btn" id="comment-send-btn" onclick="submitComment()" disabled>➤</button>
+                </div>
+              </div>
+              <div class="comment-input-hint">
+                <span>Ctrl/Cmd + Enter 로 전송 · @로 멘션</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD TASK MODAL -->
+<div class="modal-overlay hidden" id="add-task-modal" onclick="closeModalOnOverlay(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">✏️ 업무 추가</div>
+      <div class="modal-close" onclick="closeAddTask()">✕</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">업무명 *</label>
+        <input class="form-input" id="new-task-name" type="text" placeholder="업무 이름을 입력하세요" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">상태</label>
+          <select class="form-select" id="new-task-status">
+            <option value="todo">대기</option>
+            <option value="doing">진행 중</option>
+            <option value="review">검토</option>
+            <option value="done">완료</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">우선순위</label>
+          <select class="form-select" id="new-task-priority">
+            <option value="high">🔴 높음</option>
+            <option value="mid" selected>🟡 보통</option>
+            <option value="low">⚪ 낮음</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">담당자</label>
+          <select class="form-select" id="new-task-assignee">
+            <option>김민준</option>
+            <option>이수현</option>
+            <option>박지훈</option>
+            <option>최유진</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">마감일</label>
+          <input class="form-input" id="new-task-due" type="date" value="2026-03-31" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">업무 설명</label>
+        <textarea class="form-textarea" id="new-task-desc" placeholder="업무에 대한 자세한 설명을 입력하세요"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeAddTask()">취소</button>
+      <button class="btn btn-primary" onclick="confirmAddTask()">+ 업무 추가</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toast-icon"></span><span id="toast-msg"></span></div>
+
+<script>
+// ══════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════
+const ME = { name: '김민준', grad: 'linear-gradient(135deg,#7c6af7,#f76a6a)' };
+
+const MEMBERS = [
+  { name: '김민준', grad: 'linear-gradient(135deg,#4f8ef7,#7c6af7)', role: '팀장' },
+  { name: '이수현', grad: 'linear-gradient(135deg,#f76a6a,#f7a06a)', role: '디자이너' },
+  { name: '박지훈', grad: 'linear-gradient(135deg,#4fd1a0,#4f8ef7)', role: '개발자' },
+  { name: '최유진', grad: 'linear-gradient(135deg,#7c6af7,#4f8ef7)', role: '개발자' },
+];
+
+let TASKS = [
+  { id: 1, name: '요구사항 분석 및 기획서 작성', assignee: '김민준', status: 'done',  priority: 'high', progress: 100, due: '2026-01-20', desc: '프로젝트 전반의 요구사항을 수집하고 상세 기획서를 작성합니다. 이해관계자 인터뷰, 경쟁사 분석, 기능 명세 포함.', files: ['기획서_v2.pdf','경쟁사분석.xlsx'] },
+  { id: 2, name: '와이어프레임 설계',            assignee: '이수현', status: 'done',  priority: 'high', progress: 100, due: '2026-02-05', desc: '모바일/데스크탑 반응형 와이어프레임 설계. Figma 사용. 주요 페이지: 메인, 상품 목록, 상품 상세, 장바구니, 결제.', files: ['wireframe_v1.fig'] },
+  { id: 3, name: 'UI 디자인 시안 제작',          assignee: '이수현', status: 'done',  priority: 'high', progress: 100, due: '2026-02-12', desc: '와이어프레임을 기반으로 고퀄리티 UI 디자인 시안을 제작합니다. 브랜드 가이드라인 준수.', files: ['UI_design_v3.fig','디자인_가이드라인.pdf'] },
+  { id: 4, name: 'HTML/CSS 퍼블리싱',            assignee: '최유진', status: 'doing', priority: 'high', progress: 75,  due: '2026-02-28', desc: '디자인 시안을 기반으로 반응형 HTML/CSS 퍼블리싱 작업. 브라우저 호환성 테스트 포함.', files: ['퍼블리싱_결과_v2.zip'] },
+  { id: 5, name: 'React 컴포넌트 개발',          assignee: '박지훈', status: 'doing', priority: 'high', progress: 50,  due: '2026-03-15', desc: '퍼블리싱된 HTML/CSS를 React 컴포넌트로 변환. 재사용 가능한 컴포넌트 설계 원칙 적용.', files: [] },
+  { id: 6, name: '백엔드 API 연동',              assignee: '박지훈', status: 'todo',  priority: 'mid',  progress: 0,   due: '2026-03-28', desc: 'REST API 연동 및 상태 관리 구현. Axios + React Query 사용 예정.', files: [] },
+  { id: 7, name: 'QA 테스트 및 배포',            assignee: '김민준', status: 'todo',  priority: 'mid',  progress: 0,   due: '2026-04-28', desc: '전체 기능 QA 테스트, 성능 최적화, 프로덕션 배포. Vercel 플랫폼 사용.', files: [] },
+];
+
+let COMMENTS = {
+  1: [
+    { id: 101, author: '김민준', grad: 'linear-gradient(135deg,#4f8ef7,#7c6af7)', time: '2026-01-20 14:23', text: '요구사항 분석 완료했습니다. 기획서 v2 최종본 첨부했으니 확인해 주세요.', pinned: true,  reactions: [{emoji:'👍',users:['이수현','박지훈'],mine:false},{emoji:'✅',users:['최유진'],mine:false}], replies: [] },
+    { id: 102, author: '이수현', grad: 'linear-gradient(135deg,#f76a6a,#f7a06a)',  time: '2026-01-20 15:10', text: '@김민준 기획서 검토했습니다! 3페이지 반응형 스펙 부분 좀 더 명확하게 작성 부탁드립니다. 모바일 브레이크포인트 기준이 없어서요.', pinned: false, reactions: [{emoji:'👀',users:['김민준'],mine:false}], replies: [
+      { id: 1021, author: '김민준', grad: 'linear-gradient(135deg,#4f8ef7,#7c6af7)', time: '2026-01-20 15:45', text: '수정했습니다! 모바일 375px, 태블릿 768px, 데스크탑 1280px 기준으로 명시했어요.' },
+      { id: 1022, author: '이수현', grad: 'linear-gradient(135deg,#f76a6a,#f7a06a)',  time: '2026-01-20 16:02', text: '확인했습니다 👍 이걸로 진행할게요!' },
+    ]},
+    { id: 103, author: '박지훈', grad: 'linear-gradient(135deg,#4fd1a0,#4f8ef7)', time: '2026-01-21 09:30', text: 'API 명세 관련해서 RESTful 설계 기준을 먼저 정해야 할 것 같아요. 기획서에 데이터 모델도 추가 검토 필요합니다.', pinned: false, reactions: [], replies: [] },
+  ],
+  2: [
+    { id: 201, author: '이수현', grad: 'linear-gradient(135deg,#f76a6a,#f7a06a)',  time: '2026-02-05 11:00', text: '와이어프레임 초안 공유합니다! Figma 링크 첨부했으니 피드백 부탁드려요 🎨', pinned: true,  reactions: [{emoji:'🔥',users:['김민준','최유진'],mine:false}], replies: [] },
+    { id: 202, author: '최유진', grad: 'linear-gradient(135deg,#7c6af7,#4f8ef7)', time: '2026-02-05 14:22', text: '메인 페이지 히어로 섹션이 너무 비어보여요. 이미지 슬라이더나 비디오 배경 추가를 고려해봐도 좋을 것 같습니다.', pinned: false, reactions: [{emoji:'💡',users:['이수현'],mine:false}], replies: [
+      { id: 2021, author: '이수현', grad: 'linear-gradient(135deg,#f76a6a,#f7a06a)', time: '2026-02-05 15:10', text: '좋은 의견이에요! 비디오 배경으로 수정해볼게요. 파일 용량 최적화도 함께 검토하겠습니다.' },
+    ]},
+  ],
+  3: [
+    { id: 301, author: '이수현', grad: 'linear-gradient(135deg,#f76a6a,#f7a06a)', time: '2026-02-12 10:00', text: 'UI 디자인 시안 v3 완성! 컬러 팔레트와 타이포그래피 가이드라인 포함했습니다.', pinned: true, reactions: [{emoji:'😍',users:['김민준','박지훈','최유진'],mine:false}], replies: [] },
+  ],
+  4: [
+    { id: 401, author: '최유진', grad: 'linear-gradient(135deg,#7c6af7,#4f8ef7)', time: '2026-02-20 09:15', text: '헤더, 푸터, 메인 레이아웃 퍼블리싱 완료. 상품 목록 페이지 작업 중입니다. 진행률 약 75% 정도 됩니다!', pinned: false, reactions: [{emoji:'💪',users:['김민준'],mine:false}], replies: [] },
+    { id: 402, author: '김민준', grad: 'linear-gradient(135deg,#4f8ef7,#7c6af7)', time: '2026-02-20 10:30', text: '@최유진 수고 많으십니다! IE11 크로스브라우징 테스트도 꼭 포함해주세요. 클라이언트 요구사항입니다.', pinned: false, reactions: [], replies: [
+      { id: 4021, author: '최유진', grad: 'linear-gradient(135deg,#7c6af7,#4f8ef7)', time: '2026-02-20 11:00', text: 'IE11은 `grid` 관련 `prefix` 처리가 필요해서 추가 작업이 좀 있을 것 같아요. 일정에 1~2일 여유를 두는게 좋을 것 같습니다.' },
+    ]},
+    { id: 403, author: '박지훈', grad: 'linear-gradient(135deg,#4fd1a0,#4f8ef7)', time: '2026-02-22 14:00', text: '퍼블리싱 결과물 검토했습니다. 모바일 레이아웃이 좀 틀어지는 부분 발견했어요. 375px 뷰포트에서 확인해보세요!', pinned: false, reactions: [{emoji:'👀',users:['최유진'],mine:false}], replies: [] },
+  ],
+  5: [], 6: [], 7: [],
+};
+
+const EMOJIS = ['👍','👎','❤️','🔥','💯','✅','🚀','👀','💪','😊','🎉','🤔','⚠️','📌','💡','🙏','😅','🤝'];
+
+let selectedTaskId = null;
+let taskFilter = 'all';
+let grouping = 'none';
+let currentDetailTab = 'detail';
+let replyCtx = null;
+
+// ══════════════════════════════════════════════
+//  STATS BAR
+// ══════════════════════════════════════════════
+function renderStats() {
+  const total   = TASKS.length;
+  const done    = TASKS.filter(t => t.status === 'done').length;
+  const doing   = TASKS.filter(t => t.status === 'doing').length;
+  const avgProg = Math.round(TASKS.reduce((s, t) => s + t.progress, 0) / total);
+
+  document.getElementById('stats-bar').innerHTML = `
+    <div class="stat-item">
+      <div class="stat-label">전체 업무</div>
+      <div class="stat-val">${total}</div>
+      <div class="stat-val-sub">개</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">완료</div>
+      <div class="stat-val" style="color:var(--success)">${done}</div>
+      <div class="stat-val-sub">개 완료</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">진행 중</div>
+      <div class="stat-val" style="color:var(--accent)">${doing}</div>
+      <div class="stat-val-sub">개 진행 중</div>
+    </div>
+    <div class="stat-item" style="flex:2">
+      <div class="stat-label">전체 진행률</div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="stat-val" style="color:var(--warning)">${avgProg}%</div>
+        <div class="prog-track" style="flex:1">
+          <div class="prog-fill" style="width:${avgProg}%;background:linear-gradient(90deg,var(--accent),var(--success))"></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════
+//  MEMBER AVATARS
+// ══════════════════════════════════════════════
+function renderProjMembers() {
+  document.getElementById('proj-members').innerHTML = MEMBERS.map(m =>
+    `<div class="pm-av" style="background:${m.grad}" title="${m.name} · ${m.role}">${m.name[0]}</div>`
+  ).join('');
+}
+
+// ══════════════════════════════════════════════
+//  TASK LIST
+// ══════════════════════════════════════════════
+function renderTaskList() {
+  const el = document.getElementById('task-list');
+  let tasks = TASKS.filter(t => taskFilter === 'all' || t.status === taskFilter);
+  let html = '';
+
+  if (grouping === 'status') {
+    const groups = [
+      { key: 'doing',  label: '진행 중', color: 'var(--accent)' },
+      { key: 'todo',   label: '대기',    color: 'var(--text3)' },
+      { key: 'review', label: '검토',    color: 'var(--warning)' },
+      { key: 'done',   label: '완료',    color: 'var(--success)' },
+    ];
+    groups.forEach(g => {
+      const grpTasks = tasks.filter(t => t.status === g.key);
+      if (!grpTasks.length) return;
+      html += `<div class="group-label-row">
+        <div class="group-label-dot" style="background:${g.color}"></div>
+        <div class="group-label-text">${g.label}</div>
+        <div class="group-label-count">${grpTasks.length}</div>
+      </div>`;
+      grpTasks.forEach((t, i) => { html += taskCardHtml(t, i); });
+    });
+  } else if (grouping === 'priority') {
+    const groups = [
+      { key: 'high', label: '높음', color: 'var(--accent3)' },
+      { key: 'mid',  label: '보통', color: 'var(--warning)' },
+      { key: 'low',  label: '낮음', color: 'var(--text3)' },
+    ];
+    groups.forEach(g => {
+      const grpTasks = tasks.filter(t => t.priority === g.key);
+      if (!grpTasks.length) return;
+      html += `<div class="group-label-row">
+        <div class="group-label-dot" style="background:${g.color}"></div>
+        <div class="group-label-text">${g.label}</div>
+        <div class="group-label-count">${grpTasks.length}</div>
+      </div>`;
+      grpTasks.forEach((t, i) => { html += taskCardHtml(t, i); });
+    });
+  } else {
+    tasks.forEach((t, i) => { html += taskCardHtml(t, i); });
+  }
+
+  el.innerHTML = html;
+}
+
+function taskCardHtml(t, i) {
+  const commentCnt   = (COMMENTS[t.id] || []).length;
+  const totalReplies = (COMMENTS[t.id] || []).reduce((s, c) => s + c.replies.length, 0);
+  const total = commentCnt + totalReplies;
+
+  const statusCls   = { todo:'s-todo', doing:'s-doing', review:'s-review', done:'s-done', hold:'s-hold' };
+  const statusLabel = { todo:'대기', doing:'진행 중', review:'검토', done:'완료', hold:'보류' };
+  const priCls      = { high:'p-high', mid:'p-mid', low:'p-low' };
+
+  const today   = new Date('2026-02-23');
+  const dueDate = new Date(t.due);
+  const diff    = Math.round((dueDate - today) / 86400000);
+  const dueCls  = t.status === 'done' ? 'ok' : diff < 0 ? 'overdue' : diff <= 7 ? 'soon' : 'ok';
+  const dueText = t.status === 'done'
+    ? `완료 ${t.due.slice(5).replace('-', '.')}`
+    : diff < 0  ? `D+${Math.abs(diff)} 초과`
+    : diff === 0 ? 'D-Day'
+    : `D-${diff}`;
+
+  const progColor = t.progress >= 80 ? 'var(--success)'
+                  : t.progress >= 40 ? 'var(--accent)'
+                  : 'var(--accent3)';
+  const member = MEMBERS.find(m => m.name === t.assignee) || MEMBERS[0];
+
+  // Inline RGB for rgba fallback — use explicit fallback colors
+  const pctBg = t.progress >= 80 ? 'rgba(79,209,160,.15)'
+              : t.progress >= 40 ? 'rgba(79,142,247,.15)'
+              : 'rgba(247,106,106,.15)';
+
+  return `<div class="task-card ${selectedTaskId === t.id ? 'selected' : ''}"
+    style="animation-delay:${i * .04}s"
+    onclick="selectTask(${t.id})">
+    <div class="task-check ${t.status === 'done' ? 'done' : ''}"
+      onclick="toggleDone(event,${t.id})"></div>
+    <div class="task-body">
+      <div class="task-name ${t.status === 'done' ? 'done-text' : ''}">${escHtml(t.name)}</div>
+      <div class="task-meta">
+        <span class="status-chip ${statusCls[t.status]}">${statusLabel[t.status]}</span>
+        <span class="task-pct-pill" style="background:${pctBg};color:${progColor}">${t.progress}%</span>
+        <span class="task-assignee">
+          <div class="t-av" style="background:${member.grad}">${t.assignee[0]}</div>
+          ${escHtml(t.assignee)}
+        </span>
+        <span class="task-due ${dueCls}">${dueText}</span>
+        <span class="task-comment-cnt ${total > 0 ? 'has-comments' : ''}"
+          onclick="selectTaskAndOpenComment(event,${t.id})">
+          💬 ${total}
+        </span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function setTaskFilter(f, el) {
+  taskFilter = f;
+  document.querySelectorAll('.tf-chip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  renderTaskList();
+}
+
+function setGrouping(g, el) {
+  grouping = g;
+  document.querySelectorAll('.task-panel-top .btn').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+  renderTaskList();
+}
+
+// ══════════════════════════════════════════════
+//  SELECT TASK
+// ══════════════════════════════════════════════
+function selectTask(id) {
+  selectedTaskId = id;
+  replyCtx = null;
+  updateReplyHint();
+  renderTaskList();
+  renderTaskDetail(id);
+  renderComments(id);
+  updateCommentBadge(id);
+  document.getElementById('detail-tabs').style.display = 'flex';
+  switchDetailTab('detail');
+  document.getElementById('detail-topbar-title').textContent = TASKS.find(t => t.id === id)?.name || '';
+  document.getElementById('detail-topbar-actions').innerHTML = `
+    <button class="btn btn-ghost btn-sm" onclick="showToast('✏️','업무 편집 기능')">✏️ 수정</button>`;
+}
+
+function selectTaskAndOpenComment(e, id) {
+  e.stopPropagation();
+  selectTask(id);
+  switchDetailTab('comment');
+}
+
+// ══════════════════════════════════════════════
+//  TASK DETAIL
+// ══════════════════════════════════════════════
+function renderTaskDetail(id) {
+  const t = TASKS.find(x => x.id === id);
+  if (!t) return;
+  const member    = MEMBERS.find(m => m.name === t.assignee) || MEMBERS[0];
+  const statusCls = { todo:'s-todo', doing:'s-doing', review:'s-review', done:'s-done', hold:'s-hold' };
+  const statusLbl = { todo:'대기', doing:'진행 중', review:'검토', done:'완료', hold:'보류' };
+  const priCls    = { high:'p-high', mid:'p-mid', low:'p-low' };
+  const priLbl    = { high:'🔴 높음', mid:'🟡 보통', low:'⚪ 낮음' };
+  const progColor = t.progress >= 80 ? 'var(--success)'
+                  : t.progress >= 40 ? 'var(--accent)'
+                  : 'var(--accent3)';
+
+  const filesHtml = t.files.length
+    ? `<div class="tdc-section">
+        <div class="tdc-label">첨부파일</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          ${t.files.map(f => `<div class="file-chip" onclick="showToast('⬇️','${escHtml(f)} 다운로드')">📄 ${escHtml(f)}</div>`).join('')}
+        </div>
+       </div>` : '';
+
+  document.getElementById('dbody-detail').innerHTML = `
+    <div class="task-detail-content">
+      <div class="tdc-title">${escHtml(t.name)}</div>
+      <div class="tdc-grid" style="margin-bottom:16px">
+        <div class="tdc-field">
+          <div class="tdc-field-label">상태</div>
+          <div class="tdc-field-val"><span class="status-chip ${statusCls[t.status]}">${statusLbl[t.status]}</span></div>
+        </div>
+        <div class="tdc-field">
+          <div class="tdc-field-label">우선순위</div>
+          <div class="tdc-field-val"><span class="status-chip ${priCls[t.priority]}">${priLbl[t.priority]}</span></div>
+        </div>
+        <div class="tdc-field">
+          <div class="tdc-field-label">담당자</div>
+          <div class="tdc-field-val">
+            <div style="width:22px;height:22px;border-radius:50%;background:${member.grad};
+              display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700">
+              ${t.assignee[0]}
+            </div>
+            ${escHtml(t.assignee)}
+          </div>
+        </div>
+        <div class="tdc-field">
+          <div class="tdc-field-label">마감일</div>
+          <div class="tdc-field-val">📅 ${t.due}</div>
+        </div>
+      </div>
+      <div class="tdc-section">
+        <div class="tdc-label" style="display:flex;justify-content:space-between">
+          진행률
+          <span style="font-family:'Syne',sans-serif;font-weight:800;color:${progColor}">${t.progress}%</span>
+        </div>
+        <div class="prog-track" style="height:8px">
+          <div class="prog-fill" style="width:${t.progress}%;background:${progColor}"></div>
+        </div>
+      </div>
+      ${t.desc ? `<div class="tdc-section">
+        <div class="tdc-label">업무 설명</div>
+        <div class="tdc-description">${escHtml(t.desc)}</div>
+      </div>` : ''}
+      ${filesHtml}
+    </div>`;
+}
+
+// ══════════════════════════════════════════════
+//  DETAIL TAB SWITCH
+// ══════════════════════════════════════════════
+function switchDetailTab(tab) {
+  currentDetailTab = tab;
+  document.getElementById('dtab-detail').classList.toggle('active', tab === 'detail');
+  document.getElementById('dtab-comment').classList.toggle('active', tab === 'comment');
+  const detailBody  = document.getElementById('dbody-detail');
+  const commentBody = document.getElementById('dbody-comment');
+  if (tab === 'detail') {
+    detailBody.classList.add('active');  detailBody.style.display  = 'block';
+    commentBody.classList.remove('active'); commentBody.style.display = 'none';
+  } else {
+    commentBody.classList.add('active'); commentBody.style.display = 'flex';
+    detailBody.classList.remove('active');  detailBody.style.display  = 'none';
+    setTimeout(() => {
+      const cl = document.getElementById('comment-list');
+      cl.scrollTop = cl.scrollHeight;
+    }, 50);
+  }
+}
+
+function updateCommentBadge(id) {
+  const comments = COMMENTS[id] || [];
+  const total = comments.length + comments.reduce((s, c) => s + c.replies.length, 0);
+  const badge = document.getElementById('comment-count-badge');
+  badge.textContent = total;
+  badge.style.display = total > 0 ? '' : 'none';
+}
+
+// ══════════════════════════════════════════════
+//  COMMENT RENDER
+// ══════════════════════════════════════════════
+function renderComments(id) {
+  const list     = document.getElementById('comment-list');
+  const comments = COMMENTS[id] || [];
+
+  if (!comments.length) {
+    list.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">💬</div>
+      <div class="empty-text">아직 댓글이 없습니다.<br>첫 댓글을 남겨보세요!</div>
+    </div>`;
+    return;
+  }
+
+  // pinned first
+  const sorted = [...comments].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+  list.innerHTML = sorted.map(c => commentHtml(c, id)).join('');
+}
+
+function commentHtml(c, taskId) {
+  const reactionHtml = c.reactions.length
+    ? `<div class="reaction-strip">
+        ${c.reactions.map(r => `
+          <div class="reaction ${r.mine ? 'mine' : ''}"
+            onclick="toggleReaction(${taskId},${c.id},'${r.emoji}')">
+            ${r.emoji} <span>${r.users.length}</span>
+          </div>`).join('')}
+      </div>` : '';
+
+  const repliesHtml = c.replies.length ? `
+    <div class="reply-thread" id="replies-${c.id}">
+      ${c.replies.map(r => `
+        <div class="reply-item">
+          <div class="comment-av sm" style="background:${r.grad}">${r.author[0]}</div>
+          <div class="comment-bubble-wrap">
+            <div class="comment-bubble">
+              <div class="comment-header">
+                <span class="comment-author">${escHtml(r.author)}</span>
+                <span class="comment-time">${r.time.slice(11)}</span>
+              </div>
+              <div class="comment-text">${formatCommentText(r.text)}</div>
+            </div>
+            <div class="comment-actions">
+              <button class="ca-btn" onclick="addReaction(${taskId},${c.id},'👍')">👍</button>
+              <button class="ca-btn" onclick="setReplyTo(${taskId},${c.id},'${escHtml(r.author)}')">💬 답글</button>
+            </div>
+          </div>
+        </div>`).join('')}
+    </div>` : '';
+
+  const isOwn = c.author === '김민준';
+
+  return `<div class="comment-thread" id="comment-thread-${c.id}">
+    <div class="comment-item">
+      <div class="comment-av" style="background:${c.grad}">${c.author[0]}</div>
+      <div class="comment-bubble-wrap">
+        <div class="comment-bubble ${c.pinned ? 'pinned' : ''}">
+          <div class="comment-header">
+            <span class="comment-author">${escHtml(c.author)}</span>
+            <span class="comment-time">${c.time}</span>
+            ${c.pinned ? `<span class="comment-pin-badge">📌 고정</span>` : ''}
+          </div>
+          <div class="comment-text">${formatCommentText(c.text)}</div>
+          ${reactionHtml}
+        </div>
+        <div class="comment-actions">
+          <button class="ca-btn" onclick="addReaction(${taskId},${c.id},'👍')">👍 좋아요</button>
+          <button class="ca-btn" onclick="addReaction(${taskId},${c.id},'😊')">😊</button>
+          <button class="ca-btn" onclick="setReplyTo(${taskId},${c.id},'${escHtml(c.author)}')">💬 답글</button>
+          <button class="ca-btn" onclick="togglePin(${taskId},${c.id})">${c.pinned ? '📌 고정 해제' : '📌 고정'}</button>
+          <button class="ca-btn" onclick="openEmojiReaction(${taskId},${c.id})">+ 이모지</button>
+          ${isOwn ? `<button class="ca-btn" onclick="deleteComment(${taskId},${c.id})" style="color:var(--accent3)">🗑 삭제</button>` : ''}
+        </div>
+      </div>
+    </div>
+    ${repliesHtml}
+  </div>`;
+}
+
+function formatCommentText(text) {
+  return escHtml(text)
+    .replace(/@(\S+)/g,       '<span class="mention">@$1</span>')
+    .replace(/`([^`]+)`/g,    '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g,  '<em>$1</em>');
+}
+
+// ══════════════════════════════════════════════
+//  COMMENT ACTIONS
+// ══════════════════════════════════════════════
+function togglePin(taskId, commentId) {
+  const c = COMMENTS[taskId]?.find(x => x.id === commentId);
+  if (!c) return;
+  c.pinned = !c.pinned;
+  renderComments(taskId);
+  showToast(c.pinned ? '📌' : '🔓', c.pinned ? '댓글이 고정되었습니다.' : '고정이 해제되었습니다.');
+}
+
+function deleteComment(taskId, commentId) {
+  if (!confirm('댓글을 삭제하시겠습니까?')) return;
+  COMMENTS[taskId] = COMMENTS[taskId]?.filter(x => x.id !== commentId);
+  renderComments(taskId);
+  updateCommentBadge(taskId);
+  renderTaskList();
+  renderStats();
+  showToast('🗑️', '댓글이 삭제되었습니다.');
+}
+
+function toggleReaction(taskId, commentId, emoji) {
+  const c = COMMENTS[taskId]?.find(x => x.id === commentId);
+  if (!c) return;
+  const r = c.reactions.find(x => x.emoji === emoji);
+  if (r) {
+    r.mine = !r.mine;
+    if (r.mine) r.users.push('김민준');
+    else r.users = r.users.filter(u => u !== '김민준');
+    if (!r.users.length) c.reactions = c.reactions.filter(x => x.emoji !== emoji);
+  } else {
+    c.reactions.push({ emoji, users: ['김민준'], mine: true });
+  }
+  renderComments(taskId);
+}
+
+function addReaction(taskId, commentId, emoji) {
+  toggleReaction(taskId, commentId, emoji);
+}
+
+function openEmojiReaction(taskId, commentId) {
+  // Open emoji picker wired to reaction
+  window._emojiReactionCtx = { taskId, commentId };
+  document.getElementById('emoji-picker').classList.toggle('open');
+}
+
+// ── REPLY ──
+function setReplyTo(taskId, commentId, authorName) {
+  replyCtx = { taskId, commentId };
+  const ta = document.getElementById('comment-textarea');
+  ta.value = `@${authorName} `;
+  ta.focus();
+  ta.setSelectionRange(ta.value.length, ta.value.length);
+  onCommentInput(ta);
+  switchDetailTab('comment');
+  document.getElementById('comment-send-btn').disabled = false;
+  updateReplyHint(authorName);
+  showToast('💬', `${authorName}님에게 답글 작성 중…`);
+}
+
+function updateReplyHint(authorName) {
+  const bar = document.getElementById('reply-hint-bar');
+  if (replyCtx && authorName) {
+    bar.innerHTML = `<div class="reply-target-hint">
+      💬 <strong>${escHtml(authorName)}</strong>님에게 답글 작성 중
+      <span class="reply-hint-close" onclick="cancelReply()">✕</span>
+    </div>`;
+  } else {
+    bar.innerHTML = '';
+  }
+}
+
+function cancelReply() {
+  replyCtx = null;
+  updateReplyHint(null);
+  const ta = document.getElementById('comment-textarea');
+  ta.value = '';
+  ta.style.height = '';
+  document.getElementById('comment-send-btn').disabled = true;
+}
+
+// ══════════════════════════════════════════════
+//  SUBMIT COMMENT
+// ══════════════════════════════════════════════
+function submitComment() {
+  const ta   = document.getElementById('comment-textarea');
+  const text = ta.value.trim();
+  if (!text || !selectedTaskId) return;
+  const pinned = document.getElementById('pin-check').checked;
+
+  if (replyCtx && replyCtx.taskId === selectedTaskId) {
+    const parentComment = COMMENTS[selectedTaskId]?.find(x => x.id === replyCtx.commentId);
+    if (parentComment) {
+      parentComment.replies.push({
+        id: Date.now(), author: '김민준', grad: ME.grad,
+        time: '2026-02-23 ' + nowTime(), text
+      });
+    }
+    replyCtx = null;
+    updateReplyHint(null);
+  } else {
+    if (!COMMENTS[selectedTaskId]) COMMENTS[selectedTaskId] = [];
+    COMMENTS[selectedTaskId].push({
+      id: Date.now(), author: '김민준', grad: ME.grad,
+      time: '2026-02-23 ' + nowTime(), text, pinned,
+      reactions: [], replies: []
+    });
+  }
+
+  ta.value = '';
+  ta.style.height = '';
+  document.getElementById('comment-send-btn').disabled = true;
+  document.getElementById('pin-check').checked = false;
+  renderComments(selectedTaskId);
+  updateCommentBadge(selectedTaskId);
+  renderTaskList();
+  setTimeout(() => {
+    const cl = document.getElementById('comment-list');
+    cl.scrollTop = cl.scrollHeight;
+  }, 50);
+  showToast('💬', '댓글이 등록되었습니다.');
+}
+
+function nowTime() {
+  const n = new Date();
+  return `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+}
+
+// ══════════════════════════════════════════════
+//  COMMENT INPUT EVENTS
+// ══════════════════════════════════════════════
+function onCommentInput(ta) {
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight, 160) + 'px';
+  document.getElementById('comment-send-btn').disabled = !ta.value.trim();
+
+  const val    = ta.value;
+  const before = val.slice(0, ta.selectionStart);
+  const match  = before.match(/@(\w*)$/);
+  if (match) showMentionPopup(match[1]);
+  else hideMentionPopup();
+}
+
+function onCommentKeydown(e) {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    submitComment();
+    return;
+  }
+  if (e.key === 'Escape') {
+    hideMentionPopup();
+    document.getElementById('emoji-picker').classList.remove('open');
+  }
+}
+
+// ── MENTION ──
+function showMentionPopup(query) {
+  const popup    = document.getElementById('mention-popup');
+  const filtered = MEMBERS.filter(m => m.name.includes(query) || m.role.includes(query));
+  if (!filtered.length) { hideMentionPopup(); return; }
+  popup.innerHTML = filtered.map(m => `
+    <div class="mention-item" onclick="insertMention('${m.name}')">
+      <div class="mention-item-av" style="background:${m.grad}">${m.name[0]}</div>
+      <div>
+        <div class="mention-item-name">${escHtml(m.name)}</div>
+        <div class="mention-item-role">${m.role}</div>
+      </div>
+    </div>`).join('');
+  popup.classList.add('open');
+}
+
+function hideMentionPopup() {
+  document.getElementById('mention-popup').classList.remove('open');
+}
+
+function insertMention(name) {
+  const ta  = document.getElementById('comment-textarea');
+  const val = ta.value;
+  const cur = ta.selectionStart;
+  const before = val.slice(0, cur).replace(/@\w*$/, '@' + name + ' ');
+  ta.value = before + val.slice(cur);
+  ta.focus();
+  ta.setSelectionRange(before.length, before.length);
+  hideMentionPopup();
+  onCommentInput(ta);
+}
+
+function triggerMention() {
+  const ta = document.getElementById('comment-textarea');
+  const cur = ta.selectionStart;
+  ta.value = ta.value.slice(0, cur) + '@' + ta.value.slice(cur);
+  ta.focus();
+  ta.setSelectionRange(cur + 1, cur + 1);
+  onCommentInput(ta);
+}
+
+function insertMd(pre, post) {
+  const ta  = document.getElementById('comment-textarea');
+  const s   = ta.selectionStart, e = ta.selectionEnd;
+  const sel = ta.value.substring(s, e);
+  ta.value  = ta.value.substring(0, s) + pre + sel + post + ta.value.substring(e);
+  ta.focus();
+  ta.setSelectionRange(s + pre.length, s + pre.length + sel.length);
+  onCommentInput(ta);
+}
+
+// ── EMOJI PICKER ──
+function renderEmojiPicker() {
+  document.getElementById('emoji-grid').innerHTML = EMOJIS.map(e =>
+    `<button class="emoji-btn" onclick="insertEmoji('${e}')">${e}</button>`
+  ).join('');
+}
+
+function toggleEmojiPicker() {
+  window._emojiReactionCtx = null;
+  document.getElementById('emoji-picker').classList.toggle('open');
+}
+
+function insertEmoji(emoji) {
+  const ctx = window._emojiReactionCtx;
+  if (ctx) {
+    addReaction(ctx.taskId, ctx.commentId, emoji);
+    window._emojiReactionCtx = null;
+  } else {
+    const ta = document.getElementById('comment-textarea');
+    const cur = ta.selectionStart;
+    ta.value = ta.value.slice(0, cur) + emoji + ta.value.slice(cur);
+    ta.focus();
+    ta.setSelectionRange(cur + emoji.length, cur + emoji.length);
+    onCommentInput(ta);
+  }
+  document.getElementById('emoji-picker').classList.remove('open');
+}
+
+// Close pickers on outside click
+document.addEventListener('click', e => {
+  if (!e.target.closest('.comment-input-box') && !e.target.closest('#emoji-trigger-btn')) {
+    document.getElementById('emoji-picker').classList.remove('open');
+    hideMentionPopup();
+  }
+});
+
+// ══════════════════════════════════════════════
+//  TOGGLE DONE
+// ══════════════════════════════════════════════
+function toggleDone(e, id) {
+  e.stopPropagation();
+  const t = TASKS.find(x => x.id === id);
+  if (!t) return;
+  const wasDone = t.status === 'done';
+  t.status   = wasDone ? 'doing' : 'done';
+  t.progress = t.status === 'done' ? 100 : t.progress;
+  renderTaskList();
+  renderStats();
+  if (selectedTaskId === id) renderTaskDetail(id);
+  showToast(t.status === 'done' ? '✅' : '🔄',
+    `'${t.name}' ${t.status === 'done' ? '완료 처리' : '진행 중으로 변경'}했습니다.`);
+}
+
+// ══════════════════════════════════════════════
+//  ADD TASK MODAL
+// ══════════════════════════════════════════════
+function openAddTask() {
+  document.getElementById('add-task-modal').classList.remove('hidden');
+}
+function closeAddTask() {
+  document.getElementById('add-task-modal').classList.add('hidden');
+  // reset
+  document.getElementById('new-task-name').value    = '';
+  document.getElementById('new-task-desc').value    = '';
+  document.getElementById('new-task-status').value  = 'todo';
+  document.getElementById('new-task-priority').value= 'mid';
+  document.getElementById('new-task-due').value     = '2026-03-31';
+}
+function closeModalOnOverlay(e) {
+  if (e.target === document.getElementById('add-task-modal')) closeAddTask();
+}
+function confirmAddTask() {
+  const name = document.getElementById('new-task-name').value.trim();
+  if (!name) { showToast('⚠️', '업무명을 입력해주세요.'); return; }
+  const newTask = {
+    id:       Date.now(),
+    name,
+    assignee: document.getElementById('new-task-assignee').value,
+    status:   document.getElementById('new-task-status').value,
+    priority: document.getElementById('new-task-priority').value,
+    progress: document.getElementById('new-task-status').value === 'done' ? 100 : 0,
+    due:      document.getElementById('new-task-due').value || '2026-04-30',
+    desc:     document.getElementById('new-task-desc').value.trim(),
+    files:    [],
+  };
+  TASKS.push(newTask);
+  COMMENTS[newTask.id] = [];
+  renderTaskList();
+  renderStats();
+  closeAddTask();
+  showToast('✅', `'${name}' 업무가 추가되었습니다.`);
+}
+
+// ══════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════
+let toastTimer;
+function showToast(icon, msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast-msg').textContent  = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+renderProjMembers();
+renderStats();
+renderTaskList();
+renderEmojiPicker();
+</script>
+</body>
+</html>
